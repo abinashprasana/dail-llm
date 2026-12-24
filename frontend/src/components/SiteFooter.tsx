@@ -8,7 +8,7 @@ export function SiteFooter() {
     <div className="page-width footer-grid">
       <div>
         <span className="footer-name"><Seal height={64} whenSeen /><span>Dáil <b>LLM</b></span></span>
-        <p>Explore the parliamentary record, the model, and the research.</p>
+        <p>Irish parliamentary debates, a small language model, and a research pilot.</p>
         <a href="https://github.com/abinashprasana/dail-llm" target="_blank" rel="noreferrer">Source on GitHub ↗</a>
       </div>
       <div className="footer-links" aria-label="Explore Dáil LLM">

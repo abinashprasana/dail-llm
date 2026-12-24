@@ -112,9 +112,7 @@ function Overview({ summary }: { summary: Summary }) {
           <em>One documented pilot</em>
         </h2>
         <p>
-          Can a small memory of speeches help a character model? And how well
-          does prediction hold up across a change of government? These studies
-          keep the model, data splits, and comparisons explicit.
+          Can a small memory of speeches help a character model? And does it still predict well after a change of government?
         </p>
       </div>
       <div className="study-index">
@@ -1043,7 +1041,7 @@ export default function ResearchPage() {
           <div>
             <h1>Research</h1>
             <p className="page-banner-lede">
-              Compare speech memory and historical change in a separate pilot. Review the results, examples, and methods together.
+              A separate pilot on speech memory and historical change, with its results, examples and methods in one place.
             </p>
           <div className="research-run-label">
             <strong>CPU pilot</strong>

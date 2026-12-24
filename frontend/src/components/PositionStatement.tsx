@@ -26,7 +26,7 @@ export function PositionStatement() {
           : <img src={pageEdges} alt="" width={1600} height={900} loading="lazy" />}
       </div>
       <div className="page-width">
-        <p>The Lab shows the 1950 character model. The separate Research pilot tests speech memory and historical change, with its baselines and limits beside the results.</p>
+        <p>The Lab runs a model trained on 1950. Research tests speech memory and historical change, and shows where the results fall short.</p>
       </div>
     </section>
   );

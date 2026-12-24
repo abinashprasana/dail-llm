@@ -57,7 +57,7 @@ export function NextCharacters({ prompt, onAppend }: { prompt: string; onAppend:
           ))}
         </ul>
       ) : (
-        <p className="next-empty">{!prompt.trim() ? "Write a few words to see the model’s expectations."
+        <p className="next-empty">{!prompt.trim() ? "Write a few words to see what the model expects."
           : state === "unavailable" ? "Live predictions need the model service, which is not responding." : "Reading the prompt…"}</p>
       )}
     </section>

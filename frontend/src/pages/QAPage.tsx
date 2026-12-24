@@ -98,7 +98,7 @@ export default function QAPage() {
         <header className="page-banner on-blue">
           <div>
           <h1>Ask the debates</h1>
-          <p className="page-banner-lede">Search what speakers said in the Dáil and follow each result to the Official Report. Responses describe the debates; they do not express political opinions.</p>
+          <p className="page-banner-lede">Search what was said in the Dáil and follow each result to the Official Report. You get the speakers’ words, not an opinion on them.</p>
           </div>
           <RecordObject name="book" />
         </header>
@@ -128,7 +128,7 @@ export default function QAPage() {
           <div className="qa-result-heading">
             <h2 id="qa-results-heading">{answered ? "Answer from the record" : result.status === "sources_only" ? "Relevant passages" : "Insufficient evidence"}</h2>
             <p>{answered ? "This answer is generated. Check it against the cited passages."
-              : result.status === "sources_only" ? "These excerpts come directly from the Official Report. Generated answers are unavailable."
+              : result.status === "sources_only" ? "These excerpts come straight from the Official Report. No answer model is connected."
                 : "No supporting passage was found in these dates. Try a narrower topic or a wider date range."}</p>
           </div>
           {result.sources.length > 0 && <div className={`qa-result-grid${answered ? "" : " is-single"}`}>
@@ -146,7 +146,7 @@ export default function QAPage() {
                   <a href={source.source_url} target="_blank" rel="noreferrer">Read the Official Report ↗</a>
                 </article>;
               })}
-              <p className="qa-note">A passage can mention the topic without supporting every claim. Check the full Official Report before relying on it.</p>
+              <p className="qa-note">A passage can mention your topic without backing up a claim. Read the full debate before you rely on it.</p>
             </div>
           </div>}
         </section>}

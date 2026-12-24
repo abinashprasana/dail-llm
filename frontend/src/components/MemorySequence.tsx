@@ -14,7 +14,7 @@ import "../memory-sequence.css";
 const steps = [
   {
     title: "Start with a speech",
-    text: "The archive preserves the speech, its date, and its speaker. Each source remains identifiable throughout the experiment.",
+    text: "The archive keeps the speech, its date and its speaker, and they stay attached all the way through.",
   },
   {
     title: "Keep a small memory",

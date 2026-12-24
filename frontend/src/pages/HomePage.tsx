@@ -28,9 +28,9 @@ function Deferred({ className, children }: { className: string; children: ReactN
 }
 
 const paths: Array<{ to: string; title: string; object: ObjectName; detail: string }> = [
-  { to: "/ask", title: "Ask the debates", object: "book", detail: "Find passages in the Official Report, with dates, speakers, and source links. Availability depends on the connected index." },
-  { to: "/lab", title: "Model Lab", object: "type", detail: "Prompt the 1950 character model and watch its next-character predictions." },
-  { to: "/research", title: "Research", object: "drawer", detail: "Separate experiments on speech memory and historical change." },
+  { to: "/ask", title: "Ask the debates", object: "book", detail: "Search the Official Report and see who said what, and when, with a link to the original debate." },
+  { to: "/lab", title: "Model Lab", object: "type", detail: "Type into the 1950 character model and watch it guess the next letter." },
+  { to: "/research", title: "Research", object: "drawer", detail: "Two experiments: speech memory, and predicting speech across a change of government." },
 ];
 
 const REPLAY_AFTER_MS = 2_400;
@@ -116,8 +116,7 @@ export function HomePage() {
               <div className="eyebrow"><span /> Dáil LLM · Irish parliamentary record</div>
               <h1>Explore <em>parliamentary language</em></h1>
               <p className="hero-lede">
-                Search sourced debates, examine a character model, and read the research behind it.
-                Each path offers a different view of the Dáil record.
+                Search what was said in the Dáil, play with a small model trained on it, or read the research.
               </p>
               <div className="hero-actions">
                 <Link className="button button-primary" to="/ask">
@@ -170,7 +169,7 @@ export function HomePage() {
           <div className="page-width split-heading">
             <h2>How the model reaches one character</h2>
             <p>
-              Every prediction follows the same four steps. Choose a step, then point at a character to follow it through.
+              It takes four steps, every time. Pick one, then point at a letter to follow it.
             </p>
           </div>
           <Deferred className="page-width walkthrough-slot"><PredictionWalkthrough /></Deferred>
@@ -209,13 +208,12 @@ export function HomePage() {
                 Speeches under 50 characters and speeches above a 40% non-ASCII threshold were excluded.
               </p>
               <p>
-                The published corpus is divided into training, validation, and test material. The separate research
-                pipeline retains Unicode and uses whole debate groups from 2008–2011.
+                The text is split into training, validation and test sets. Research works separately: it keeps Unicode and uses whole debates from 2008–2011.
               </p>
               <a className="text-link" href="https://doi.org/10.7910/DVN/6MZN76" target="_blank" rel="noreferrer">
                 View the dataset citation <ArrowRight size={15} />
               </a>
-              <Link className="text-link" to="/research?view=methods">Read the research preparation method <ArrowRight size={15} /></Link>
+              <Link className="text-link" to="/research?view=methods">How the research data was prepared <ArrowRight size={15} /></Link>
             </div>
           </div>
         </section>
@@ -227,7 +225,7 @@ export function HomePage() {
             <div className="split-heading">
               <h2>Measured on <span className="nowrap">held-out</span> parliamentary text</h2>
               <p>
-                These measurements belong to the checkpoint served in the model lab. Research results use separate checkpoints and evaluation conventions.
+                These are for the model you can try in the Lab. Research uses different models and a different way of scoring, so don’t compare the two.
               </p>
             </div>
             {evaluationError && <details className="service-note"><summary>Saved published evaluation</summary><p style={{ overflowWrap: "anywhere" }}>Source SHA-256: {published.source_sha256}</p></details>}
@@ -249,7 +247,7 @@ export function HomePage() {
           <div className="page-width lab-invitation-inner">
             <div className="lab-invitation-copy">
               <h2>Give the model a sentence to finish</h2>
-              <p>Type a few words and see which character it expects next. The probabilities change as you write.</p>
+              <p>Type a few words and see what it expects next. The odds change with every letter.</p>
               <div className="invitation-actions">
                 <Link className="button button-primary" to="/lab">Enter the Model Lab <ArrowRight size={17} /></Link>
                 <Link className="text-link" to="/research">Explore the research <ArrowRight size={16} /></Link>

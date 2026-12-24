@@ -163,7 +163,7 @@ function GenerationPanel() {
     <div className="lab-panel-grid">
       <form className="control-card" onSubmit={submit}>
         <h2>Continue a parliamentary prompt</h2>
-        <p>The model predicts one character at a time from the preceding context.</p>
+        <p>It writes one character at a time, going by the text so far.</p>
 
         <label className="field-label" htmlFor="seed-prompt">Starting text <span>{prompt.length}/256 characters</span></label>
         <textarea id="seed-prompt" value={prompt} maxLength={256} onChange={(event) => setPrompt(event.target.value)} rows={5} />
@@ -213,7 +213,7 @@ function GenerationPanel() {
               <i /><i /><i /><span>Reading the context</span>
             </div>
           )}
-          {!loading && !result && <div className="empty-output"><p>Select Generate text to let the model continue on its own, one character at a time.</p></div>}
+          {!loading && !result && <div className="empty-output"><p>Select Generate text and the model carries on by itself.</p></div>}
           {!loading && result && <pre>{visibleText}{!revealComplete && <span className="typing-caret" aria-hidden="true" />}</pre>}
         </div>
         {copyError && <div className="filtered-note">{copyError}</div>}
@@ -238,8 +238,8 @@ function EvaluationPanel({ report, error }: { report: EvaluationReport | null; e
   return (
     <div className="evaluation-panel">
       <div className="evaluation-intro">
-        <h2>Evidence tied to this checkpoint</h2>
-        <p>Each measure comes from the test split. Saved samples use a fixed seed and can be reproduced from the same weights.</p>
+        <h2>How well this model does</h2>
+        <p>Measured on text it never saw in training. The samples use a fixed seed, so you can reproduce them.</p>
       </div>
       <div className="lab-metric-grid">
         {metrics.map(([label, value, note]) => <article key={label}><span>{label}</span><strong>{value}</strong><small>{note}</small></article>)}
@@ -303,7 +303,7 @@ function AttentionPanel({ model }: { model: ModelMetadata | null }) {
     <div className="attention-panel">
       <div className="evaluation-intro">
         <h2>See what each character reads</h2>
-        <p>Rows are attending characters. Columns are earlier characters available inside the causal mask.</p>
+        <p>Each row is a character. The columns are the earlier characters it can look back at.</p>
       </div>
       <form className="attention-controls" onSubmit={submit}>
         <label htmlFor="attention-prompt">Prompt<input id="attention-prompt" value={prompt} maxLength={256} onChange={(event) => setPrompt(event.target.value)} /></label>
@@ -368,8 +368,8 @@ export function LabPage() {
         <div className="page-width page-banner on-mahogany">
           <div>
             <h1>Model lab</h1>
-            <p className="page-banner-lede">Continue a prompt with the 1950 character model, inspect its measured results, and see which earlier characters it attends to. Generated text is an experiment, not a record of what was said.</p>
-            <Link className="text-link lab-research-link" to="/research">Separate studies of memory and historical change <ChevronRight size={15} /></Link>
+            <p className="page-banner-lede">Give the 1950 character model a prompt, check its scores, and see which letters it looks back at. Nobody in the Dáil said what it writes.</p>
+            <Link className="text-link lab-research-link" to="/research">See the memory and historical studies <ChevronRight size={15} /></Link>
           <div
             className={`model-status is-${healthState}`}
             role="status"
