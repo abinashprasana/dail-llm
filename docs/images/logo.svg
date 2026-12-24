@@ -1,1 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Dáil LLM"><defs><linearGradient id="b" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#f6dfa6"/><stop offset=".5" stop-color="#dbae58"/><stop offset="1" stop-color="#b08238"/></linearGradient></defs><rect width="48" height="48" rx="10" fill="#0b1326"/><g transform="translate(4.03 1.44) scale(0.94)"><path d="M15.5 12.4A11.6 11.6 0 0 1 15.5 35.6Z" fill="#2d53a3"/><g fill="url(#b)"><rect x="7" y="4" width="6" height="40" rx="1.2"/><path d="M15.2 4.2A19.8 19.8 0 0 1 15.2 43.8V37.4A13.4 13.4 0 0 0 15.2 10.6Z"/></g><circle cx="20.2" cy="24" r="3.4" fill="#fff3cf"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Dáil LLM">
+<style>
+@media (prefers-reduced-motion:no-preference){
+.desk{animation:desk .6s cubic-bezier(.2,.8,.2,1) .3s both}
+.floor{animation:floor .6s cubic-bezier(.2,.8,.2,1) .55s both;transform-origin:15.5px 24px}
+.bench{animation:bench .6s cubic-bezier(.2,.8,.2,1) both;transform-origin:15.5px 24px}
+.gleam path{animation:gleam 6s ease-out infinite}
+.light{animation:light .7s cubic-bezier(.2,.8,.2,1) 1.7s both,pulse 6s ease-in-out 2.4s infinite;transform-origin:20.2px 24px}
+}
+@keyframes desk{from{opacity:0;transform:translateY(-16px)}}
+@keyframes floor{from{opacity:0;transform:scaleX(0)}}
+@keyframes bench{from{opacity:0;transform:rotate(-48deg)}}
+@keyframes gleam{0%{opacity:0}3%{opacity:.9}9%,100%{opacity:0}}
+@keyframes light{from{opacity:0;transform:scale(0)}60%{transform:scale(1.35)}}
+@keyframes pulse{0%,12%,100%{transform:scale(1)}5%{transform:scale(1.35)}}
+</style>
+<defs><linearGradient id="b" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#f6dfa6"/><stop offset=".5" stop-color="#dbae58"/><stop offset="1" stop-color="#a87a30"/></linearGradient></defs>
+<rect width="48" height="48" rx="10" fill="#0b1326"/>
+<g transform="translate(8.71 6.72) scale(.72)">
+<path class="floor" d="M15.5 12.4A11.6 11.6 0 0 1 15.5 35.6Z" fill="#2d53a3"/>
+<rect class="desk" x="7" y="4" width="6" height="40" rx="1.2" fill="url(#b)"/>
+<path class="bench" style="animation-delay:0.7s" d="M16.40 4.02A20 20 0 0 1 26.52 7.31L22.75 12.49A13.6 13.6 0 0 0 16.40 10.43Z" fill="url(#b)"/>
+<path class="bench" style="animation-delay:0.8s" d="M27.97 8.36A20 20 0 0 1 34.22 16.97L28.13 18.95A13.6 13.6 0 0 0 24.20 13.55Z" fill="url(#b)"/>
+<path class="bench" style="animation-delay:0.9s" d="M34.78 18.68A20 20 0 0 1 34.78 29.32L28.68 27.34A13.6 13.6 0 0 0 28.68 20.66Z" fill="url(#b)"/>
+<path class="bench" style="animation-delay:1.0s" d="M34.22 31.03A20 20 0 0 1 27.97 39.64L24.20 34.45A13.6 13.6 0 0 0 28.13 29.05Z" fill="url(#b)"/>
+<path class="bench" style="animation-delay:1.1s" d="M26.52 40.69A20 20 0 0 1 16.40 43.98L16.40 37.57A13.6 13.6 0 0 0 22.75 35.51Z" fill="url(#b)"/>
+<g class="gleam" fill="#fff3cf">
+<path opacity="0" style="animation-delay:1.60s" d="M16.40 4.02A20 20 0 0 1 26.52 7.31L22.75 12.49A13.6 13.6 0 0 0 16.40 10.43Z"/>
+<path opacity="0" style="animation-delay:1.72s" d="M27.97 8.36A20 20 0 0 1 34.22 16.97L28.13 18.95A13.6 13.6 0 0 0 24.20 13.55Z"/>
+<path opacity="0" style="animation-delay:1.84s" d="M34.78 18.68A20 20 0 0 1 34.78 29.32L28.68 27.34A13.6 13.6 0 0 0 28.68 20.66Z"/>
+<path opacity="0" style="animation-delay:1.96s" d="M34.22 31.03A20 20 0 0 1 27.97 39.64L24.20 34.45A13.6 13.6 0 0 0 28.13 29.05Z"/>
+<path opacity="0" style="animation-delay:2.08s" d="M26.52 40.69A20 20 0 0 1 16.40 43.98L16.40 37.57A13.6 13.6 0 0 0 22.75 35.51Z"/>
+</g>
+<circle class="light" cx="20.2" cy="24" r="3" fill="#fff3cf"/>
+</g>
+</svg>
