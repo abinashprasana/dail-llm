@@ -81,4 +81,4 @@ pnpm run build
 pnpm run test:e2e
 ```
 
-The production build checks the complete static import graph against the existing homepage budgets. Research and memory-explanation code load separately. It also verifies every public example hash and enforces the JSON payload limits. Browser tests cover the recorded interactions, navigation, accessibility, narrow layouts, and the existing chamber fallbacks. Visual baseline changes must be reviewed rather than accepted wholesale.
+The production build checks the complete static import graph against the existing homepage budgets. Research and memory-explanation code load separately. It also verifies every public example hash and enforces the JSON payload limits. Browser tests cover the recorded interactions, navigation, accessibility, narrow layouts, and the chamber film and its still fallback. Visual baseline changes must be reviewed rather than accepted wholesale.

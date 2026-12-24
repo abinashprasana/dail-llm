@@ -1,19 +1,23 @@
 <div align="center">
 
-# 🏛️ Dáil LLM
+<img src="docs/images/logo.svg" width="84" alt="Dáil LLM logo: a D formed by the chamber seen from above">
+
+# Dáil LLM
 
 **Explore Irish parliamentary language through original debates, a character model, and separate research experiments.**
 
-[![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-1F4D3B?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![PyTorch](https://img.shields.io/badge/Model-PyTorch-1F4D3B?style=for-the-badge&logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-1C3773?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![PyTorch](https://img.shields.io/badge/Model-PyTorch-1C3773?style=for-the-badge&logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![Vercel](https://img.shields.io/badge/Site-Vercel-111827?style=for-the-badge&logo=vercel&logoColor=white)](https://dail-llm.vercel.app/)
-[![Q&A status](https://img.shields.io/badge/Public%20Q%26A-Release%20gated-9B792C?style=for-the-badge)](#public-qa-status)
+[![Q&A status](https://img.shields.io/badge/Public%20Q%26A-Release%20gated-8A5F14?style=for-the-badge)](#public-qa-status)
 <br/>
-[![LangChain retrieval](https://img.shields.io/badge/LangChain-Retrieval-1F4D3B?style=for-the-badge&logo=langchain&logoColor=white)](#qa-tooling)
-[![LangGraph flow](https://img.shields.io/badge/LangGraph-Q%26A%20flow-1F4D3B?style=for-the-badge&logo=langgraph&logoColor=white)](#qa-tooling)
+[![LangChain retrieval](https://img.shields.io/badge/LangChain-Retrieval-1C3773?style=for-the-badge&logo=langchain&logoColor=white)](#qa-tooling)
+[![LangGraph flow](https://img.shields.io/badge/LangGraph-Q%26A%20flow-1C3773?style=for-the-badge&logo=langgraph&logoColor=white)](#qa-tooling)
 [![Langfuse tracing][badge-langfuse]](#qa-tooling)
 
 [**Open the site ↗**](https://dail-llm.vercel.app/) · [**Run locally**](#run-the-application) · [**See results**](#results) · [**Limitations**](#limitations)
+
+<img src="docs/images/overview.webp" alt="The Overview page: a painted parliamentary chamber with gold arcs linking seats that carry the letters of a prompt">
 
 </div>
 
@@ -38,6 +42,12 @@ Dáil LLM began as a character-level transformer written from scratch in PyTorch
 | [**Ask the debates**](https://dail-llm.vercel.app/ask) (`/ask`) | Retrieves speaker passages from the Oireachtas Official Report and links to the original debate | A local index of Dáil debate XML from 2014 onward; availability and coverage come from the connected API |
 | [**Model Lab**](https://dail-llm.vercel.app/lab) (`/lab`) | Continues a prompt one character at a time and displays attention and evaluation results | A 3.27 million parameter model trained on 9,080 speeches dated 15 February–25 April 1950 |
 | [**Research**](https://dail-llm.vercel.app/research) (`/research`) | Explores speech memory and historical comparisons | A separate CPU pilot using selected 2008–2011 debates |
+
+| Ask the debates | Model Lab |
+| --- | --- |
+| <img src="docs/images/ask.webp" alt="Search results for a housing question, with a chart of speeches per year"> | <img src="docs/images/lab.webp" alt="The Model Lab with a prompt and the probabilities of the next character"> |
+
+The Ask screenshot shows a local run with the full index; public search is currently switched off.
 
 The character model generates text but was never trained to answer questions, and the Research pilot uses a different dataset and checkpoint.
 
@@ -73,10 +83,10 @@ The non-ASCII threshold is **not** a language detector. Earlier debates contain 
 
 ```mermaid
 flowchart TD
-    classDef input fill:#1F4D3B,color:#fff,stroke:#15392B
-    classDef layer fill:#F4ECDD,color:#203C31,stroke:#9B792C
-    classDef core fill:#2F604B,color:#fff,stroke:#9B792C
-    classDef output fill:#9B792C,color:#fff,stroke:#765B20
+    classDef input fill:#1C3773,color:#fff,stroke:#0B1326
+    classDef layer fill:#F6EDDB,color:#0B1326,stroke:#8A5F14
+    classDef core fill:#2B55A8,color:#fff,stroke:#8A5F14
+    classDef output fill:#8A5F14,color:#fff,stroke:#5C3D12
 
     A["🔤 Input characters"]:::input --> B["Character embeddings<br/>256 dimensions"]:::layer
     A --> C["Learned position embeddings<br/>256 dimensions"]:::layer
@@ -129,6 +139,19 @@ flowchart LR
 
 These tools belong to the debate Q&A path. The character model in Model Lab runs separately.
 
+## 🎨 The interface
+
+The site follows one speech from the chamber into print, in one painted ink-and-brass style. Every figure that looks like data is data: the prompt, attention, and probabilities on the Overview are [recorded from the published checkpoint](frontend/src/recorded-prediction.json), and the rest comes from the saved evaluation and research files.
+
+<img src="docs/images/data.webp" alt="The Data section: an archive portfolio listing the corpus facts beside a ruler of the years each model used">
+
+- **Overview:** scrolling walks through the chamber to the clerks' table. Later sections show a prediction step by step, the archive record, speech memory, and accuracy as 100 pieces of type.
+- **Ask:** a chart of speeches per year doubles as the date filter, and searched words are highlighted in each passage.
+- **Model Lab:** next-character probabilities update as you type, and the attention grid opens on a real example.
+- **Motion:** scenes play once and nothing loops. Phones, data saving, and reduced motion get finished still pictures instead of film.
+
+The paintings and films are AI-generated illustrations, not images of the real chamber or archive. The training curves were read from the saved plots because the raw values were not kept. Both are stated on the site. Colours, logo, and motion rules are in the [UI design specification](docs/UI_DESIGN_SPEC.md).
+
 <a id="results"></a>
 
 ## 📊 Results
@@ -178,7 +201,7 @@ Generated with the saved checkpoint, seed 42, temperature 0.8, and 200 new chara
 ```text
 dail_llm/
 ├── dail_llm/       Character model, FastAPI, Research, and Q&A code
-├── frontend/       React site: Home, Ask, Lab, Research
+├── frontend/       React site: Overview, Ask, Lab, Research
 ├── scripts/        Incremental debate downloader and supporting scripts
 ├── eval/           Q&A questions, results, and release criteria
 ├── outputs/        Saved model evaluation and dataset manifest
@@ -246,6 +269,7 @@ FastAPI serves the built React site at `/`. The interactive endpoint list is at 
 | --- | --- |
 | `GET /api/v1/health`, `GET /api/v1/model` | Service health and model metadata |
 | `POST /api/v1/generate`, `POST /api/v1/attention` | Character generation and attention weights |
+| `POST /api/v1/predict` | The most likely next characters and their probabilities |
 | `GET /api/v1/evaluation` | Saved checkpoint evaluation |
 | `GET /api/v1/research/capabilities`, `POST /api/v1/research/inspect` | Research availability and optional live inspection |
 | `GET /api/v1/qa/capabilities`, `POST /api/v1/qa/ask` | Debate index coverage and grounded Q&A |
@@ -281,7 +305,7 @@ The browser suite uses mocked Q&A responses, so passing it does not prove that p
 **Ask the debates**
 
 - Public search is release gated. At the last check, the live site's Q&A API reported no debate index (`available: false`), so the Ask page disables search. A local index enables it on a local deployment.
-- Launch still needs citation review, an independently checked evaluation set, and free-tier sizing. The 52 current evaluation candidates are unreviewed and easier than real questions, and the Cloudflare D1 pilot holds only 30 passages. See the [evaluation record](eval/README.md) and [infrastructure notes](infra/README.md).
+- Launch still needs citation review, an independently checked evaluation set, and free-tier sizing. The 52 source-derived evaluation candidates and 150 realistic questions are unreviewed, and the Cloudflare D1 pilot holds only 30 passages. See the [evaluation record](eval/README.md) and [infrastructure notes](infra/README.md).
 - Retrieved passages show what speakers said, not whether it was true.
 - Coverage depends on the connected index: Official Report debates from 2014 onward, without separately published parliamentary questions.
 
@@ -299,4 +323,4 @@ The browser suite uses mocked Q&A responses, so passing it does not prove that p
 **Author:** Abinash Prasana Selvanathan
 
 <!-- shields.io has no Langfuse icon, so the badge embeds the official one from the langfuse/langfuse repository (web/public/icon.svg). -->
-[badge-langfuse]: https://img.shields.io/badge/Langfuse-Wired-9B792C?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjQ4IDQ4IDQxNiA0MTYiPjxwYXRoIGQ9Ik0yNTUgMzAyTDI4NSAzMjdDMjg1IDMyNyAzMDkgMzA5IDMyNiAzMDdDMzQ0IDMwNCAzNjMgMzE0IDM4MSAzMjZDNDA4IDM0NCA0MzAgMzY3IDQzMCAzNjdMNDU3IDM0MUM0NTcgMzQxIDM4NCAyNjIgMzI2IDI2OUMyODggMjc0IDI1NSAzMDIgMjU1IDMwMlpNMjU2IDIwOUwyODUgMTg1QzI4NSAxODUgMzA5IDIwMiAzMjYgMjA1QzM0NCAyMDcgMzYzIDE5NyAzODEgMTg1QzQwOCAxNjcgNDMwIDE0NCA0MzAgMTQ0TDQ1NyAxNzBDNDU3IDE3MCAzODQgMjQ5IDMyNiAyNDJDMjg4IDIzOCAyNTYgMjA5IDI1NiAyMDlaTTE4NiAxMzBDMjI0IDEzMCAyNTUgMTYyIDI1NSAxNjJDMjU1IDE2MiAyNDYgMTY5IDI0MSAxNzRDMjM1IDE3OSAyMjUgMTg2IDIyNSAxODZDMjI1IDE4NiAyMDkgMTY5IDE4NiAxNjlDMTc3IDE2OSAxNjUgMTc0IDE1MiAxODVDMTQyIDE5NCAxMzIgMjA0IDEyNSAyMTdDMTE5IDIyOSAxMTYgMjQyIDExNiAyNTZDMTE1IDI3MyAxMjIgMjkyIDEzMiAzMDZDMTM5IDMxNiAxNDcgMzIzIDE1NSAzMzBDMTY2IDMzOCAxNzggMzQ0IDE4NiAzNDRDMTk1IDM0NCAyMDMgMzQxIDIwOSAzMzhDMjE5IDMzMiAyMjYgMzI2IDIyNiAzMjZMMjU2IDM1MEMyNTYgMzUwIDI0NCAzNjIgMjI3IDM3MUMyMTcgMzc3IDIwMyAzODIgMTg2IDM4MkMxNzAgMzgyIDE1MCAzNzMgMTMyIDM1OUMxMjEgMzUwIDEwOSAzNDAgMTAwIDMyN0M4NiAzMDYgNzggMjgxIDc4IDI1NkM3OCAyMzAgODcgMjA1IDEwMSAxODRDMTI0IDE1NCAxNTggMTMwIDE4NiAxMzBaIiBmaWxsPSIjRkY1RDVGIi8%2BPHBhdGggZD0iTTgwIDE1MUw1NSAxNzlDNTUgMTc5IDEyNSAyNDQgMTgwIDI0NEMyMDUgMjQ0IDIzOSAyMjQgMjY5IDE5OUMyODYgMTg0IDMwNSAxNjggMzI0IDE2OEMzMzcgMTY4IDM1NCAxNzUgMzcwIDE5MkMzNzAgMTkyIDM4MCAxODYgMzg2IDE4MkMzOTIgMTc4IDQwMCAxNzEgNDAwIDE3MUMzNzcgMTQ3IDM0NCAxMjkgMzI0IDEzMUMyOTIgMTMxIDI2OSAxNTEgMjQxIDE3NEMyMTIgMTk3IDIwMCAyMDYgMTgwIDIwNkMxNDUgMjA2IDgwIDE1MSA4MCAxNTFaTTgwIDM2MUw1NSAzMzNDNTUgMzMzIDEyNSAyNjggMTgwIDI2OEMyMDUgMjY4IDIzOSAyODggMjY5IDMxM0MyODYgMzI4IDMwNSAzNDQgMzI0IDM0NEMzMzcgMzQ0IDM1NCAzMzcgMzcwIDMxOUMzNzAgMzE5IDM3OSAzMjUgMzg1IDMyOUMzOTEgMzMzIDQwMCAzNDAgNDAwIDM0MEMzNzcgMzY1IDM0NCAzODMgMzI0IDM4MUMyOTIgMzgxIDI3MyAzNjQgMjQ1IDM0MUMyMTYgMzE4IDIwMCAzMDYgMTgwIDMwNkMxNDUgMzA2IDgwIDM2MSA4MCAzNjFaTTQwNiAyMTNDNDAwIDIxOCAzODkgMjI0IDM4OSAyMjRDMzg5IDIyNCAzOTUgMjM3IDM5NSAyNTVDMzk1IDI3MiAzOTAgMjg3IDM5MCAyODdDMzkwIDI4NyAzOTkgMjkzIDQwNSAyOTdDNDEyIDMwMiA0MjEgMzA5IDQyMSAzMDlDNDIxIDMwOSA0MzMgMjg1IDQzMyAyNTVDNDMzIDIyNSA0MjEgMjAyIDQyMSAyMDJDNDIxIDIwMiA0MTIgMjA5IDQwNiAyMTNaIiBmaWxsPSIjNEU5Q0ZGIi8%2BPC9zdmc%2B
+[badge-langfuse]: https://img.shields.io/badge/Langfuse-Wired-8A5F14?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjQ4IDQ4IDQxNiA0MTYiPjxwYXRoIGQ9Ik0yNTUgMzAyTDI4NSAzMjdDMjg1IDMyNyAzMDkgMzA5IDMyNiAzMDdDMzQ0IDMwNCAzNjMgMzE0IDM4MSAzMjZDNDA4IDM0NCA0MzAgMzY3IDQzMCAzNjdMNDU3IDM0MUM0NTcgMzQxIDM4NCAyNjIgMzI2IDI2OUMyODggMjc0IDI1NSAzMDIgMjU1IDMwMlpNMjU2IDIwOUwyODUgMTg1QzI4NSAxODUgMzA5IDIwMiAzMjYgMjA1QzM0NCAyMDcgMzYzIDE5NyAzODEgMTg1QzQwOCAxNjcgNDMwIDE0NCA0MzAgMTQ0TDQ1NyAxNzBDNDU3IDE3MCAzODQgMjQ5IDMyNiAyNDJDMjg4IDIzOCAyNTYgMjA5IDI1NiAyMDlaTTE4NiAxMzBDMjI0IDEzMCAyNTUgMTYyIDI1NSAxNjJDMjU1IDE2MiAyNDYgMTY5IDI0MSAxNzRDMjM1IDE3OSAyMjUgMTg2IDIyNSAxODZDMjI1IDE4NiAyMDkgMTY5IDE4NiAxNjlDMTc3IDE2OSAxNjUgMTc0IDE1MiAxODVDMTQyIDE5NCAxMzIgMjA0IDEyNSAyMTdDMTE5IDIyOSAxMTYgMjQyIDExNiAyNTZDMTE1IDI3MyAxMjIgMjkyIDEzMiAzMDZDMTM5IDMxNiAxNDcgMzIzIDE1NSAzMzBDMTY2IDMzOCAxNzggMzQ0IDE4NiAzNDRDMTk1IDM0NCAyMDMgMzQxIDIwOSAzMzhDMjE5IDMzMiAyMjYgMzI2IDIyNiAzMjZMMjU2IDM1MEMyNTYgMzUwIDI0NCAzNjIgMjI3IDM3MUMyMTcgMzc3IDIwMyAzODIgMTg2IDM4MkMxNzAgMzgyIDE1MCAzNzMgMTMyIDM1OUMxMjEgMzUwIDEwOSAzNDAgMTAwIDMyN0M4NiAzMDYgNzggMjgxIDc4IDI1NkM3OCAyMzAgODcgMjA1IDEwMSAxODRDMTI0IDE1NCAxNTggMTMwIDE4NiAxMzBaIiBmaWxsPSIjRkY1RDVGIi8%2BPHBhdGggZD0iTTgwIDE1MUw1NSAxNzlDNTUgMTc5IDEyNSAyNDQgMTgwIDI0NEMyMDUgMjQ0IDIzOSAyMjQgMjY5IDE5OUMyODYgMTg0IDMwNSAxNjggMzI0IDE2OEMzMzcgMTY4IDM1NCAxNzUgMzcwIDE5MkMzNzAgMTkyIDM4MCAxODYgMzg2IDE4MkMzOTIgMTc4IDQwMCAxNzEgNDAwIDE3MUMzNzcgMTQ3IDM0NCAxMjkgMzI0IDEzMUMyOTIgMTMxIDI2OSAxNTEgMjQxIDE3NEMyMTIgMTk3IDIwMCAyMDYgMTgwIDIwNkMxNDUgMjA2IDgwIDE1MSA4MCAxNTFaTTgwIDM2MUw1NSAzMzNDNTUgMzMzIDEyNSAyNjggMTgwIDI2OEMyMDUgMjY4IDIzOSAyODggMjY5IDMxM0MyODYgMzI4IDMwNSAzNDQgMzI0IDM0NEMzMzcgMzQ0IDM1NCAzMzcgMzcwIDMxOUMzNzAgMzE5IDM3OSAzMjUgMzg1IDMyOUMzOTEgMzMzIDQwMCAzNDAgNDAwIDM0MEMzNzcgMzY1IDM0NCAzODMgMzI0IDM4MUMyOTIgMzgxIDI3MyAzNjQgMjQ1IDM0MUMyMTYgMzE4IDIwMCAzMDYgMTgwIDMwNkMxNDUgMzA2IDgwIDM2MSA4MCAzNjFaTTQwNiAyMTNDNDAwIDIxOCAzODkgMjI0IDM4OSAyMjRDMzg5IDIyNCAzOTUgMjM3IDM5NSAyNTVDMzk1IDI3MiAzOTAgMjg3IDM5MCAyODdDMzkwIDI4NyAzOTkgMjkzIDQwNSAyOTdDNDEyIDMwMiA0MjEgMzA5IDQyMSAzMDlDNDIxIDMwOSA0MzMgMjg1IDQzMyAyNTVDNDMzIDIyNSA0MjEgMjAyIDQyMSAyMDJDNDIxIDIwMiA0MTIgMjA5IDQwNiAyMTNaIiBmaWxsPSIjNEU5Q0ZGIi8%2BPC9zdmc%2B
