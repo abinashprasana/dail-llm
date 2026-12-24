@@ -7,6 +7,8 @@ import {
 } from "motion/react";
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import card from "../media/card.webp";
+import sortBrass from "../media/sort-brass.webp";
 import "../memory-sequence.css";
 
 const steps = [
@@ -28,80 +30,38 @@ const steps = [
   },
 ];
 
+// Where each speech rests once the pile is spread out, and the thread from it to the letter.
+const speeches = [
+  { x: 112, y: 112, turn: -7, thread: "M112 132C112 250 210 230 243 312" },
+  { x: 250, y: 176, turn: 2, thread: "M250 196C250 240 250 270 250 312" },
+  { x: 388, y: 112, turn: 8, thread: "M388 132C388 250 290 230 257 312" },
+];
+
 function MemoryDrawing({ stage }: { stage: number }) {
   return (
-    <svg viewBox="0 0 500 430" className="memory-drawing" aria-hidden="true">
-      <path
-        d="M65 310 245 403 455 296"
-        fill="none"
-        stroke="#c9a55c"
-        strokeOpacity=".15"
-      />
-      {[0, 1, 2].map((sheet) => (
+    <svg viewBox="0 0 500 455" className="memory-drawing" data-stage={stage} aria-hidden="true">
+      {speeches.map((speech, index) => (
+        <path key={index} className={`memory-thread${index === 1 ? " is-source" : ""}`} d={speech.thread} pathLength="1" />
+      ))}
+      {speeches.map((speech, index) => (
         <g
-          key={sheet}
-          className={`memory-sheet ${stage === 3 && sheet === 1 ? "removed-sheet" : ""}`}
-          transform={`translate(${80 + sheet * 38} ${125 - sheet * 25})`}
+          key={index}
+          className={`memory-sheet${stage === 3 && index === 1 ? " removed-sheet" : ""}`}
+          style={{ transform: stage === 0
+            ? `translate(250px, 215px) rotate(${(index - 1) * 4}deg) scale(1.55)`
+            : `translate(${speech.x}px, ${speech.y + (stage === 1 ? 70 : 0) - (stage === 3 && index === 1 ? 130 : 0)}px) rotate(${speech.turn}deg)` }}
         >
-          <path
-            d="m0 70 155-80 154 79-155 81z"
-            fill={sheet === 2 ? "#163c2d" : "#0e281e"}
-            stroke="#91a39c"
-            strokeOpacity=".4"
-          />
-          <path
-            d="m0 70 154 80 155-81v8l-155 80L0 78z"
-            fill="#07110e"
-            stroke="#91a39c"
-            strokeOpacity=".22"
-          />
-          {[0, 1, 2, 3].map((i) => (
-            <path
-              key={i}
-              d={`m${56 + i * 17} ${55 + i * 9} 99-51`}
-              stroke={stage >= 1 ? "#c9a55c" : "#91a39c"}
-              strokeWidth="2"
-              strokeOpacity={0.6 - i * 0.09}
-            />
-          ))}
+          <image href={card} x="-105" y="-77" width="210" height="153" />
+          <path className="memory-lines" d="M-78-24H62M-78-4H74M-78 16H52M-78 36H24" />
+          <g className="memory-marks"><circle cx="-34" cy="-24" r="6" /><circle cx="0" cy="16" r="6" /><circle cx="48" cy="-4" r="6" /></g>
         </g>
       ))}
-      <g opacity={stage >= 2 ? 1 : 0.2} className="memory-connections">
-        <path
-          d="M298 190C410 220 420 282 348 319M250 236C330 260 320 305 348 319M195 285C228 338 300 359 348 319"
-          fill="none"
-          stroke="#c9a55c"
-          strokeWidth="1.5"
-          strokeDasharray={stage === 3 ? "4 5" : undefined}
-        />
-        <path d="m348 297 30 16v31l-30 16-30-16v-31z" fill="#c9a55c" />
-        <text
-          x="348"
-          y="338"
-          textAnchor="middle"
-          fill="#07110e"
-          fontFamily="Newsreader, Georgia, serif"
-          fontSize="27"
-        >
-          a
-        </text>
+      <g className="memory-letter">
+        <image href={sortBrass} x="220" y="300" width="60" height="159" clipPath="inset(0 0 30% 0)" />
+        <text x="250" y="331" textAnchor="middle">a</text>
       </g>
-      <text
-        x="45"
-        y="382"
-        fill="#91a39c"
-        fontFamily="Manrope, sans-serif"
-        fontSize="10"
-        letterSpacing="2"
-      >
-        {
-          [
-            "SOURCE SPEECH",
-            "TRAINING MEMORY",
-            "NEAREST CONTEXTS",
-            "SOURCE REMOVED",
-          ][stage]
-        }
+      <text x="250" y="442" textAnchor="middle" className="memory-label">
+        {["Source speech", "Training memory", "Nearest contexts", "Source removed"][stage]}
       </text>
     </svg>
   );
@@ -120,18 +80,13 @@ export function MemorySequence() {
   );
   return (
     <section
-      className={`memory-sequence content-section ${reduced ? "is-reduced" : ""}`}
+      className={`memory-sequence content-section on-dark ${reduced ? "is-reduced" : ""}`}
       ref={ref}
       aria-labelledby="memory-sequence-title"
     >
       <div className="page-width">
         <div className="split-heading">
-          <div>
-            <div className="eyebrow">
-              <span /> Speech memory
-            </div>
-            <h2 id="memory-sequence-title">Follow a speech into memory</h2>
-          </div>
+          <h2 id="memory-sequence-title">Follow a speech into memory</h2>
           <p>
             A prediction can be inspected at its sources. This illustration
             follows the path; the Research page shows the measured results.
@@ -156,7 +111,6 @@ export function MemorySequence() {
                 className={stage === i ? "is-active" : ""}
                 initial={{ opacity: 1 }}
               >
-                <span className="memory-step-number">0{i + 1}</span>
                 <div className="memory-mobile-drawing">
                   <MemoryDrawing stage={i} />
                 </div>

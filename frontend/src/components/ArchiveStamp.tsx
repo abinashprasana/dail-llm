@@ -36,14 +36,15 @@ export function ArchiveStamp({ reducedMotion }: { reducedMotion: boolean }) {
           <svg viewBox="0 0 176 62" preserveAspectRatio="none" focusable="false" aria-hidden="true">
             <motion.path
               className="archive-stamp-border"
-              d="M5 5 170 3l2 52L6 58 5 5Z"
+              d="M8 3H168Q173 3 173 8V54Q173 59 168 59H8Q3 59 3 54V8Q3 3 8 3Z"
               fill="none"
               variants={border}
             />
             <motion.g className="archive-stamp-defects" variants={ink}>
-              <path d="M18 5h19m52-1h28m35 0h9M7 20v12m0 15v5m25 5h17m67-1h21m21-1h9" />
-              <circle cx="15" cy="54" r="1.2" />
-              <circle cx="165" cy="13" r="1" />
+              <rect x="8" y="8" width="160" height="46" rx="2" />
+              <path d="M31 3h5M120 59h7M173 36v5M3 17v3" />
+              <circle cx="15" cy="57" r="1.4" />
+              <circle cx="171" cy="13" r="1.3" />
             </motion.g>
           </svg>
           <motion.span className="archive-stamp-copy" variants={ink}>

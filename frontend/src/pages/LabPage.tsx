@@ -14,6 +14,9 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api";
 import { AttentionCanvas } from "../components/AttentionCanvas";
+import { TrainingCurves } from "../components/TrainingCurves";
+import { NextCharacters } from "../components/NextCharacters";
+import { RecordObject } from "../components/RecordObjects";
 import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
 import { formatMetric } from "../format";
@@ -159,7 +162,6 @@ function GenerationPanel() {
   return (
     <div className="lab-panel-grid">
       <form className="control-card" onSubmit={submit}>
-        <div className="panel-kicker">Generation controls</div>
         <h2>Continue a parliamentary prompt</h2>
         <p>The model predicts one character at a time from the preceding context.</p>
 
@@ -187,6 +189,8 @@ function GenerationPanel() {
         </button>
       </form>
 
+      <div className="lab-output">
+      <NextCharacters prompt={prompt} onAppend={(character) => setPrompt((current) => (current + character).slice(0, 256))} />
       <div className="output-card">
         <p
           className="sr-only"
@@ -209,13 +213,14 @@ function GenerationPanel() {
               <i /><i /><i /><span>Reading the context</span>
             </div>
           )}
-          {!loading && !result && <div className="empty-output"><Sparkles size={23} /><p>Your generated passage will appear here.</p></div>}
+          {!loading && !result && <div className="empty-output"><p>Select Generate text to let the model continue on its own, one character at a time.</p></div>}
           {!loading && result && <pre>{visibleText}{!revealComplete && <span className="typing-caret" aria-hidden="true" />}</pre>}
         </div>
         {copyError && <div className="filtered-note">{copyError}</div>}
         {result?.filtered_characters.length ? (
           <div className="filtered-note">Unsupported characters were omitted: {result.filtered_characters.join(" ")}</div>
         ) : null}
+      </div>
       </div>
     </div>
   );
@@ -233,21 +238,18 @@ function EvaluationPanel({ report, error }: { report: EvaluationReport | null; e
   return (
     <div className="evaluation-panel">
       <div className="evaluation-intro">
-        <div><div className="panel-kicker">Held-out test record</div><h2>Evidence tied to this checkpoint</h2></div>
+        <h2>Evidence tied to this checkpoint</h2>
         <p>Each measure comes from the test split. Saved samples use a fixed seed and can be reproduced from the same weights.</p>
       </div>
       <div className="lab-metric-grid">
         {metrics.map(([label, value, note]) => <article key={label}><span>{label}</span><strong>{value}</strong><small>{note}</small></article>)}
       </div>
-      <div className="research-figures">
-        <figure><img src="/research/loss.png" alt="Training and validation loss across 2,000 steps" /><figcaption><strong>Figure 01</strong> Training and validation loss</figcaption></figure>
-        <figure><img src="/research/val_perplexity.png" alt="Validation perplexity across 2,000 steps" /><figcaption><strong>Figure 02</strong> Validation perplexity</figcaption></figure>
-      </div>
+      <TrainingCurves />
       <div className="sample-list">
         <h3>Deterministic samples</h3>
         {report.samples.map((sample, index) => (
           <details key={sample.prompt} open={index === 0}>
-            <summary><span>0{index + 1}</span> {sample.prompt}<ChevronRight size={17} /></summary>
+            <summary>{sample.prompt}<ChevronRight size={17} /></summary>
             <blockquote>{sample.text}</blockquote>
           </details>
         ))}
@@ -255,6 +257,9 @@ function EvaluationPanel({ report, error }: { report: EvaluationReport | null; e
     </div>
   );
 }
+
+// Fetched once per visit: attention shares a small request allowance with generation and search.
+let firstAttention: Promise<AttentionResult> | undefined;
 
 function AttentionPanel({ model }: { model: ModelMetadata | null }) {
   const layers = model?.architecture.n_layers ?? 4;
@@ -265,6 +270,16 @@ function AttentionPanel({ model }: { model: ModelMetadata | null }) {
   const [result, setResult] = useState<AttentionResult | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  // Open on a real result. If the model cannot be reached, the prompt to calculate stays instead.
+  useEffect(() => {
+    let current = true;
+    firstAttention ??= api.attention({ prompt: "The Minister for Finance", layer: 0, head: 0 });
+    firstAttention
+      .then((first) => { if (current) setResult((existing) => existing ?? first); })
+      .catch(() => { firstAttention = undefined; });
+    return () => { current = false; };
+  }, []);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -287,7 +302,7 @@ function AttentionPanel({ model }: { model: ModelMetadata | null }) {
   return (
     <div className="attention-panel">
       <div className="evaluation-intro">
-        <div><div className="panel-kicker">Causal attention</div><h2>See what each character reads</h2></div>
+        <h2>See what each character reads</h2>
         <p>Rows are attending characters. Columns are earlier characters available inside the causal mask.</p>
       </div>
       <form className="attention-controls" onSubmit={submit}>
@@ -298,7 +313,7 @@ function AttentionPanel({ model }: { model: ModelMetadata | null }) {
       </form>
       {error && <PanelError message={error} />}
       {loading && <div className="loading-panel"><LoaderCircle className="spin" /> Calculating attention weights</div>}
-      {!loading && !result && <div className="attention-empty"><Eye size={25} /><p>Choose a layer and head, then calculate the attention matrix.</p></div>}
+      {!loading && !result && <div className="attention-empty"><Eye size={25} /><p>Choose a layer and head, then calculate. Each row shows how one character spreads its attention over the text before it.</p></div>}
       {!loading && result && <AttentionCanvas matrices={result.matrices} labels={result.labels} layer={result.layer} head={result.head} />}
     </div>
   );
@@ -347,16 +362,14 @@ export function LabPage() {
       : "Checking the local service";
 
   return (
-    <div className="site-shell lab-shell">
+    <div className="site-shell lab-shell on-dark">
       <SiteHeader />
       <main id="main-content" className="lab-main">
-        <div className="page-width lab-heading">
+        <div className="page-width page-banner on-mahogany">
           <div>
-            <div className="eyebrow"><span /> Live model workspace</div>
             <h1>Model lab</h1>
-            <p>Continue a prompt with the 1950 character model, inspect its measured results, and see which earlier characters it attends to. Generated text is an experiment, not a record of what was said.</p>
+            <p className="page-banner-lede">Continue a prompt with the 1950 character model, inspect its measured results, and see which earlier characters it attends to. Generated text is an experiment, not a record of what was said.</p>
             <Link className="text-link lab-research-link" to="/research">Separate studies of memory and historical change <ChevronRight size={15} /></Link>
-          </div>
           <div
             className={`model-status is-${healthState}`}
             role="status"
@@ -369,6 +382,8 @@ export function LabPage() {
               <small>{healthDetail}</small>
             </div>
           </div>
+          </div>
+          <RecordObject name="type" />
         </div>
 
         <div className="page-width lab-workspace">
@@ -394,7 +409,7 @@ export function LabPage() {
             })}
           </div>
 
-          <AnimatePresence mode="popLayout" initial={false}>
+          <AnimatePresence mode="wait" initial={false}>
             <motion.section
               key={activeTab}
               id={`panel-${activeTab}`}
@@ -403,7 +418,7 @@ export function LabPage() {
               initial={{ opacity: 0, y: reducedMotion ? 0 : 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: reducedMotion ? 0 : -4 }}
-              transition={{ duration: reducedMotion ? 0.12 : 0.18, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: reducedMotion ? 0.01 : 0.12, ease: [0.22, 1, 0.36, 1] }}
               className="lab-tab-panel"
             >
               {activeTab === "generate" && <GenerationPanel />}

@@ -1,0 +1,51 @@
+{
+  "note": "Read from the markers in outputs/plots/loss.png and val_perplexity.png, because the run's raw values were not kept. Accurate to about 0.01 (loss) and 0.1 (perplexity).",
+  "steps": [
+    200,
+    400,
+    600,
+    800,
+    1000,
+    1200,
+    1400,
+    1600,
+    1800,
+    2000
+  ],
+  "train_loss": [
+    2.34,
+    2.09,
+    1.67,
+    1.43,
+    1.3,
+    1.23,
+    1.17,
+    1.14,
+    1.13,
+    1.1
+  ],
+  "validation_loss": [
+    2.39,
+    2.14,
+    1.76,
+    1.55,
+    1.42,
+    1.35,
+    1.29,
+    1.25,
+    1.23,
+    1.21
+  ],
+  "validation_perplexity": [
+    10.9,
+    8.5,
+    5.8,
+    4.6,
+    4.1,
+    3.8,
+    3.6,
+    3.5,
+    3.4,
+    3.4
+  ]
+}

@@ -65,39 +65,22 @@ test("home has no automatically detectable accessibility violations", async ({ p
 });
 
 test("reduced motion keeps the designed hero fallback", async ({ page }) => {
-  const chamberRequests: string[] = [];
+  const filmRequests: string[] = [];
   page.on("request", (request) => {
-    if (/\/assets\/ChamberCanvas-[^/]+\.js$/.test(new URL(request.url()).pathname)) {
-      chamberRequests.push(request.url());
+    if (/\/assets\/(chamber-walk|page-edges)-[^/]+\.mp4$/.test(new URL(request.url()).pathname)) {
+      filmRequests.push(request.url());
     }
   });
   await openReducedMotionHome(page);
   const poster = page.getByRole("img", { name: /parliamentary chamber/i });
   await expect(poster).toBeVisible();
   await expect(poster).toHaveAttribute("aria-label", /parliamentary chamber/i);
-  await expect(page.locator(".hero-scene canvas")).toHaveCount(0);
+  await expect(page.locator(".hero-scene video")).toHaveCount(0);
   await expectTraceStage(page, "idle");
   await expect(page.locator(".hero-scene-shell")).toHaveAttribute("data-trace-running", "false");
   await page.waitForTimeout(2_750);
-  expect(chamberRequests).toEqual([]);
+  expect(filmRequests).toEqual([]);
   await expectTraceStage(page, "idle");
-});
-
-test("the hero poster remains beneath an optional decorative canvas", async ({ page }) => {
-  test.skip((page.viewportSize()?.width ?? 0) < 800, "Desktop WebGL lifecycle behavior");
-  await page.goto("/");
-  const poster = page.getByRole("img", { name: /parliamentary chamber/i });
-  const fallback = page.locator(".scene-fallback");
-  await expect(poster).toBeVisible();
-  await expect(fallback).toHaveCount(1);
-  await page.waitForTimeout(1_250);
-  await expect(poster).toBeVisible();
-  await expect(fallback).toHaveCount(1);
-
-  const canvas = page.locator(".hero-scene canvas");
-  if (await canvas.count()) {
-    await expect(canvas).toHaveAttribute("aria-hidden", "true");
-  }
 });
 
 test("mobile presents the argument and primary action before the chamber", async ({ page }) => {
@@ -123,16 +106,21 @@ test("mobile presents the argument and primary action before the chamber", async
   expect(actionBox!.y).toBeLessThan(sceneBox!.y);
 });
 
-test("a capable desktop requires the decorative WebGL chamber", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "desktop", "Desktop WebGL integration only");
+test("scrolling a capable desktop walks the film to the clerks' table", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "Desktop film only");
   await page.goto("/");
+  const film = page.locator(".hero-scene video");
+  await expect(film).toHaveAttribute("aria-hidden", "true");
+  await expect(film).toHaveAttribute("tabindex", "-1");
+  await expect(page.locator(".hero-section")).toHaveAttribute("data-walk", "start");
 
-  const canvas = page.locator(".hero-scene canvas");
-  await expect(canvas).toHaveCount(1, { timeout: 5_000 });
-  await expect(page.locator(".hero-scene")).toHaveAttribute("data-scene-status", "ready", { timeout: 5_000 });
-  await expect(canvas).toHaveAttribute("aria-hidden", "true");
-  await expect(canvas).toHaveAttribute("tabindex", "-1");
-  await expect(page.locator(".scene-fallback")).toHaveCount(1);
+  await page.evaluate(() => {
+    const hero = document.querySelector<HTMLElement>(".hero-section")!;
+    window.scrollTo({ top: hero.offsetHeight - window.innerHeight, behavior: "instant" });
+  });
+  await expect(page.locator(".hero-section")).toHaveAttribute("data-walk", "arrived");
+  await expect(page.locator(".hero-arrival")).toBeInViewport();
+  await expect(page.locator(".hero-actions")).toBeHidden();
 });
 
 test("mouse preview restores the lock and click commits a trace stage", async ({ page }, testInfo) => {
@@ -167,7 +155,7 @@ test("trace stages and replay work from the keyboard without focusing the canvas
   const attention = page.locator('.trace-stage-button[data-trace-stage="attention"]');
   const prediction = page.locator('.trace-stage-button[data-trace-stage="prediction"]');
   const replay = page.locator(".trace-replay");
-  const canvas = page.locator(".hero-scene canvas");
+  const canvas = page.locator(".hero-scene video");
 
   await prediction.click();
   await attention.focus();
@@ -217,7 +205,7 @@ test("trace stages and replay work from the keyboard without focusing the canvas
 test("the static mobile chamber stays synchronized with manual trace controls", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "mobile", "Phone SVG interaction only");
   await openReducedMotionHome(page);
-  await expect(page.locator(".hero-scene canvas")).toHaveCount(0);
+  await expect(page.locator(".hero-scene video")).toHaveCount(0);
   await expectTraceStage(page, "idle");
 
   const attention = page.locator('.trace-stage-button[data-trace-stage="attention"]');

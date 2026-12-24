@@ -1,7 +1,9 @@
 import { ArrowRight, ArrowUpRight, Download, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { RecordObject } from "../components/RecordObjects";
 import { SiteHeader } from "../components/SiteHeader";
+import { BpcChart, HistoryDiagram, IntervalChart, MemoryDiagram } from "../components/ResearchCharts";
 import { SiteFooter } from "../components/SiteFooter";
 import {
   characterLabel,
@@ -62,6 +64,8 @@ function MetricTable({
   data: { label: string; metrics: Metrics | undefined }[];
 }) {
   return (
+    <>
+    <BpcChart data={data} />
     <div
       className="table-scroll"
       tabIndex={0}
@@ -94,6 +98,7 @@ function MetricTable({
         </tbody>
       </table>
     </div>
+    </>
   );
 }
 
@@ -114,7 +119,7 @@ function Overview({ summary }: { summary: Summary }) {
       </div>
       <div className="study-index">
         <Link to="?view=memory" className="study-row">
-          <span className="study-number">01</span>
+          <MemoryDiagram />
           <div>
             <h3>What does speech memory contribute?</h3>
             <p>
@@ -131,7 +136,7 @@ function Overview({ summary }: { summary: Summary }) {
           </span>
         </Link>
         <Link to="?view=history" className="study-row">
-          <span className="study-number">02</span>
+          <HistoryDiagram />
           <div>
             <h3>What changes across historical periods?</h3>
             <p>
@@ -149,7 +154,6 @@ function Overview({ summary }: { summary: Summary }) {
         </Link>
       </div>
       <div className="research-finding">
-        <span className="research-kicker">What the pilot tells us</span>
         <h3>
           The baseline leads
           <br />
@@ -602,6 +606,14 @@ function MemoryEvidence({ summary }: { summary: Summary }) {
   return (
     <section className="research-evidence">
       <h3>Selection results, beyond the average</h3>
+      <IntervalChart
+        rows={policies.flatMap((p) => {
+          const comparison = summary.memory[p].comparison;
+          return comparison?.interval
+            ? [{ label: policyNames[p], difference: comparison.difference_bpc, interval: comparison.interval }]
+            : [];
+        })}
+      />
       <div
         className="table-scroll"
         tabIndex={0}
@@ -1024,17 +1036,15 @@ export default function ResearchPage() {
     return () => controller.abort();
   }, [retry]);
   return (
-    <div className="site-shell">
+    <div className="site-shell on-light">
       <SiteHeader />
       <main id="main-content" className="research-main page-width">
-        <header className="research-heading">
+        <header className="page-banner on-dark">
           <div>
-            <span className="research-kicker">Dáil LLM</span>
             <h1>Research</h1>
-            <p>
+            <p className="page-banner-lede">
               Compare speech memory and historical change in a separate pilot. Review the results, examples, and methods together.
             </p>
-          </div>
           <div className="research-run-label">
             <strong>CPU pilot</strong>
             <span>Exploratory results</span>
@@ -1044,6 +1054,8 @@ export default function ResearchPage() {
               </small>
             )}
           </div>
+          </div>
+          <RecordObject name="drawer" />
         </header>
         <p className="research-context">These pilot models use selected 2008–2011 debates. Their results are separate from the 1950 model in the Lab. <button type="button" onClick={() => setSearch({ view: "methods" })}>Read the methods ↗</button></p>
         <div

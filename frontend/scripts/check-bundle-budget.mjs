@@ -50,7 +50,6 @@ await check(
 );
 await check("application CSS", files(initial, "css"), 40_000, 10_000);
 for (const [key, label, raw, gzip] of [
-  ["src/components/ChamberCanvas.tsx", "chamber", 900_000, 245_000],
   ["src/pages/ResearchPage.tsx", "research", 220_000, 70_000],
   ["src/components/MemorySequence.tsx", "memory explanation", 35_000, 12_000],
 ]) {
@@ -58,8 +57,7 @@ for (const [key, label, raw, gzip] of [
     [...closure(key)].filter((item) => !initial.has(item)),
   );
   await check(`${label} JavaScript`, files(unique, "js"), raw, gzip);
-  if (key !== "src/components/ChamberCanvas.tsx")
-    await check(`${label} CSS`, files(unique, "css"), 30_000, 8_000);
+  await check(`${label} CSS`, files(unique, "css"), 30_000, 8_000);
 }
 const summaryBytes = await readFile(
   path.join(root, "research-data/pilot/summary.json"),

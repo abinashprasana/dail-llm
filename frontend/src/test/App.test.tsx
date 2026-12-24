@@ -21,6 +21,7 @@ beforeEach(() => {
   });
   vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
     const url = String(input);
+    if (url.includes("attention")) return new Response("{}", { status: 503, headers: { "Content-Type": "application/json" } });
     const payload = url.includes("health") ? health : url.includes("evaluation")
       ? { checkpoint: { name: "model_best.pt" }, metrics: { cross_entropy: 1.4, perplexity: 4.1, bits_per_character: 2.02, next_character_accuracy: 0.55 }, samples: [] }
       : { name: "Dáil LLM", architecture: { block_size: 256, embed_dim: 256, n_layers: 4, n_heads: 8, dropout: 0.1, vocab_size: 80, parameters: 3270000, type: "character model" }, dataset: null };

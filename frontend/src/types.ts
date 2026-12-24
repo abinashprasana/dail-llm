@@ -36,10 +36,18 @@ export interface QASource {
   party: string | null;
 }
 
+export interface YearCoverage {
+  year: number;
+  days: number;
+  passages: number;
+}
+
 export interface QACapabilities {
   available: boolean;
   generation_configured: boolean;
-  coverage: { first_date: string | null; last_date: string | null; days: number; passages: number } | null;
+  coverage: { first_date: string | null; last_date: string | null; days: number; passages: number;
+    /** Absent when the index does not report them. */
+    searchable?: number; by_year?: YearCoverage[] } | null;
 }
 
 export interface QAResult {
@@ -110,5 +118,11 @@ export interface AttentionResult {
   layer: number;
   head: number | null;
   matrices: number[][][];
+  filtered_characters: string[];
+}
+
+export interface PredictionResult {
+  prompt: string;
+  predictions: Array<{ character: string; label: string; probability: number }>;
   filtered_characters: string[];
 }
