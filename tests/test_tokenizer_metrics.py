@@ -55,3 +55,22 @@ def test_language_model_metrics_are_null_when_unavailable():
         torch.device("cpu"),
     )
     assert all(value is None for value in metrics.values())
+
+
+@pytest.mark.parametrize("prompt, steps", [(3, 8), (3, 40), (16, 5), (30, 5)])
+def test_cached_generation_matches_full_recalculation(prompt, steps):
+    # block_size is 16, so these stay inside, cross, start at and start past the window.
+    torch.manual_seed(1)
+    model = DailTransformerLM(vocab_size=20, block_size=16, embed_dim=16, n_layers=2, n_heads=2)
+    model.eval()
+    start = torch.randint(20, (2, prompt))
+    for seed in range(5):
+        torch.manual_seed(seed)
+        expected = start
+        with torch.no_grad():
+            for _ in range(steps):
+                logits = model(expected[:, -16:])[0][:, -1] / 0.8
+                picked = torch.multinomial(logits.softmax(-1), 1)
+                expected = torch.cat([expected, picked], dim=1)
+        torch.manual_seed(seed)
+        assert torch.equal(model.generate(start, steps, 0.8), expected)

@@ -26,7 +26,7 @@ class ModelWrapper:
         ckpt = torch.load(
             self.checkpoint_path.as_posix(),
             map_location=self.device,
-            weights_only=False,
+            weights_only=True,
         )
         self.config = ckpt["config"]
         stoi = ckpt["vocab"]

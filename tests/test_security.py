@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 
 from dail_llm.api.app import create_app
 from dail_llm.api.runtime import RateLimiter
+from dail_llm.inference import ModelWrapper
 from dail_llm.research.common import ROOT, Budget, BudgetExceeded, initialize, read_json, write_json
 from dail_llm.research.training import load
 
@@ -105,3 +106,5 @@ def test_checkpoint_rejects_untrusted_pickle_objects(tmp_path):
     torch.save(UnsupportedCheckpointObject(), checkpoint)
     with pytest.raises(pickle.UnpicklingError, match="Weights only load failed"):
         load(tmp_path, checkpoint)
+    with pytest.raises(pickle.UnpicklingError, match="Weights only load failed"):
+        ModelWrapper(checkpoint, device="cpu")

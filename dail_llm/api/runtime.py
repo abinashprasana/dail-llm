@@ -53,6 +53,7 @@ class RateLimiter:
     def __init__(self, requests: int, window_seconds: int):
         self.requests = requests
         self.window_seconds = window_seconds
+        self._next_sweep = 0.0
         self._events: dict[str, deque[float]] = defaultdict(deque)
         self._lock = asyncio.Lock()
 
@@ -60,6 +61,11 @@ class RateLimiter:
         now = time.monotonic()
         cutoff = now - self.window_seconds
         async with self._lock:
+            if now >= self._next_sweep:
+                # Forget idle clients so the table cannot grow for the process lifetime.
+                for idle in [k for k, seen in self._events.items() if seen[-1] <= cutoff]:
+                    del self._events[idle]
+                self._next_sweep = now + self.window_seconds
             events = self._events[key]
             while events and events[0] <= cutoff:
                 events.popleft()

@@ -14,6 +14,9 @@ import torch.nn.functional as F
 
 from dail_llm.data.tokenizer import CharTokenizer  # noqa: F401  (re-export)
 
+# Keys and values of the characters already processed, one dict per block.
+Cache = dict[str, torch.Tensor]
+
 
 class MultiHeadSelfAttention(nn.Module):
     def __init__(self, embed_dim: int, n_heads: int, dropout: float, block_size: int):
@@ -32,7 +35,8 @@ class MultiHeadSelfAttention(nn.Module):
         )
 
     def forward(
-        self, x: torch.Tensor, return_attention_weights: bool = False
+        self, x: torch.Tensor, return_attention_weights: bool = False,
+        cache: Cache | None = None,
     ) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:
         B, T, C = x.shape
         qkv = self.qkv(x)
@@ -42,8 +46,15 @@ class MultiHeadSelfAttention(nn.Module):
         k = k.view(B, T, self.n_heads, self.head_dim).transpose(1, 2)
         v = v.view(B, T, self.n_heads, self.head_dim).transpose(1, 2)
 
-        att = (q @ k.transpose(-2, -1)) / math.sqrt(self.head_dim)   # (B, H, T, T)
-        att = att.masked_fill(self.mask[:, :, :T, :T] == 0, float("-inf"))
+        if cache is not None:
+            if cache:
+                k = torch.cat([cache["k"], k], dim=2)
+                v = torch.cat([cache["v"], v], dim=2)
+            cache["k"], cache["v"] = k, v
+        S = k.size(2)                                                  # S = T without a cache
+
+        att = (q @ k.transpose(-2, -1)) / math.sqrt(self.head_dim)   # (B, H, T, S)
+        att = att.masked_fill(self.mask[:, :, S - T:S, :S] == 0, float("-inf"))
         att = F.softmax(att, dim=-1)
         att = self.dropout(att)
 
@@ -79,14 +90,15 @@ class TransformerBlock(nn.Module):
         self.ffn = FeedForward(embed_dim, dropout)
 
     def forward(
-        self, x: torch.Tensor, return_attention_weights: bool = False
+        self, x: torch.Tensor, return_attention_weights: bool = False,
+        cache: Cache | None = None,
     ) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:
         if return_attention_weights:
             attn_out, att_weights = self.attn(self.ln1(x), return_attention_weights=True)
             x = x + attn_out
             x = x + self.ffn(self.ln2(x))
             return x, att_weights          # att_weights: (B, H, T, T)
-        x = x + self.attn(self.ln1(x))
+        x = x + self.attn(self.ln1(x), cache=cache)
         x = x + self.ffn(self.ln2(x))
         return x
 
@@ -130,6 +142,7 @@ class DailTransformerLM(nn.Module):
         idx: torch.Tensor,
         targets: torch.Tensor | None = None,
         return_attention_weights: bool = False,
+        caches: list[Cache] | None = None,
     ):
         B, T = idx.shape
         if T > self.block_size:
@@ -138,16 +151,17 @@ class DailTransformerLM(nn.Module):
                 targets = targets[:, -self.block_size:]
 
         tok = self.token_emb(idx)
-        pos = self.pos_emb(torch.arange(idx.size(1), device=idx.device))
+        past = caches[0]["k"].size(2) if caches and caches[0] else 0
+        pos = self.pos_emb(torch.arange(past, past + idx.size(1), device=idx.device))
         x = tok + pos.unsqueeze(0)
 
         all_att_weights: list[torch.Tensor] = []
-        for block in self.blocks:
+        for i, block in enumerate(self.blocks):
             if return_attention_weights:
                 x, att_w = block(x, return_attention_weights=True)
                 all_att_weights.append(att_w)
             else:
-                x = block(x)
+                x = block(x, cache=caches[i] if caches else None)
 
         x = self.ln_f(x)
         logits = self.head(x)
@@ -165,9 +179,14 @@ class DailTransformerLM(nn.Module):
         self, idx: torch.Tensor, max_new_tokens: int, temperature: float = 1.0
     ) -> torch.Tensor:
         self.eval()
+        caches: list[Cache] = [{} for _ in self.blocks]
+        seen = 0
         for _ in range(max_new_tokens):
-            idx_cond = idx[:, -self.block_size:]
-            logits, _ = self(idx_cond)
+            if idx.size(1) <= self.block_size:
+                logits, _ = self(idx[:, seen:], caches=caches)
+                seen = idx.size(1)
+            else:  # The window slides, so every position changes and nothing can be reused.
+                logits, _ = self(idx[:, -self.block_size:])
             logits = logits[:, -1, :] / max(temperature, 1e-6)
             probs = F.softmax(logits, dim=-1)
             next_id = torch.multinomial(probs, num_samples=1)

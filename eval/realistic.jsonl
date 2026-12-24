@@ -1,0 +1,150 @@
+{"question": "What did Micheál Martin say about Gaza?", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["micheal martin", "gaza"], "reviewed": false}
+{"question": "What did Micheal Martin say about Gaza?", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["micheal martin", "gaza"], "reviewed": false}
+{"question": "What did Simon Harris say about housing targets?", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["simon harris", "housing", "target"], "reviewed": false}
+{"question": "carers allowance means test", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["carer", "means test"], "reviewed": false}
+{"question": "What was said about the housing crisis?", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["housing crisis|housing emergency"], "reviewed": false}
+{"question": "How much do childcare costs affect parents?", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["childcare", "cost|fee|expens"], "reviewed": false}
+{"question": "hospital trolley crisis", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["trolley"], "reviewed": false}
+{"question": "special needs assistants in schools", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["special needs assistant|sna", "school"], "reviewed": false}
+{"question": "What did ministers say about the National Children's Hospital cost?", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["children.s hospital", "cost|overrun|million|billion"], "reviewed": false}
+{"question": "rent pressure zones changes", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["rent pressure zone"], "reviewed": false}
+{"question": "water quality nitrates derogation", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["nitrates"], "reviewed": false}
+{"question": "Occupied Territories Bill", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["occupied territories"], "reviewed": false}
+{"question": "Triple lock and peacekeeping", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["triple lock"], "reviewed": false}
+{"question": "Apple tax money how will it be spent", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["apple"], "reviewed": false}
+{"question": "bus services in rural areas", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["bus", "rural"], "reviewed": false}
+{"question": "Metro North delays", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["metro"], "reviewed": false}
+{"question": "data centres electricity demand", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["data centre", "electricity|energy|grid"], "reviewed": false}
+{"question": "What was said about Pádraig Ó Céidigh Gaeltacht housing?", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["gaeltacht", "housing|tithiocht"], "reviewed": false}
+{"question": "Tithíocht sa Ghaeltacht", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["tithiocht", "ghaeltacht|gaeltacht"], "reviewed": false}
+{"question": "vaping ban for young people", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["vap"], "reviewed": false}
+{"question": "scoliosis waiting lists children", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["scoliosis"], "reviewed": false}
+{"question": "Dublin riots Garda response", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["riot", "garda"], "reviewed": false}
+{"question": "Shannon Airport military flights", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["shannon", "military|us |weapon|arms"], "reviewed": false}
+{"question": "tariffs impact on Irish exports", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["tariff", "export|trade"], "reviewed": false}
+{"question": "defective concrete blocks redress Donegal", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["concrete|mica|defective", "donegal|redress"], "reviewed": false}
+{"question": "student accommodation shortage", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["student", "accommodation"], "reviewed": false}
+{"question": "GP shortage in rural Ireland", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["gp", "rural|shortage"], "reviewed": false}
+{"question": "farm inheritance tax", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["inheritance|agricultural relief", "farm"], "reviewed": false}
+{"question": "immigration deportation numbers", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["deport"], "reviewed": false}
+{"question": "cost of school books", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["school ?book"], "reviewed": false}
+{"question": "domestic violence refuge spaces", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["refuge", "violence"], "reviewed": false}
+{"question": "offshore wind energy ports", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["offshore", "wind", "port"], "reviewed": false}
+{"question": "Eoin O Broin on affordable housing", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["eoin o broin", "affordable"], "reviewed": false}
+{"question": "Sean O Fearghail cathaoirleach housing", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["o fearghail"], "reviewed": false}
+{"question": "dereliction and vacant homes", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["derelict|vacan"], "reviewed": false}
+{"question": "Budget 2025 energy credits", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["energy credit|electricity credit"], "reviewed": false}
+{"question": "Ukraine refugees accommodation", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["ukrain", "accommodation"], "reviewed": false}
+{"question": "autism assessment of need delays", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["assessment.? of need|assessments of need"], "reviewed": false}
+{"question": "What about flooding in Midleton", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["midleton", "flood"], "reviewed": false}
+{"question": "VAT rate for hospitality", "answerable": true, "gold_passage_ids": [], "expected_patterns": ["vat", "hospitality|restaurant"], "reviewed": false}
+{"question": "What did Peadar Tóibín say about hospital closures?", "answerable": true, "gold_passage_ids": [], "reviewed": false}
+{"question": "Navan hospital emergency department", "answerable": true, "gold_passage_ids": [], "reviewed": false}
+{"question": "rural post offices closing", "answerable": true, "gold_passage_ids": [], "reviewed": false}
+{"question": "Is there support for lone parents?", "answerable": true, "gold_passage_ids": [], "reviewed": false}
+{"question": "pension age increase", "answerable": true, "gold_passage_ids": [], "reviewed": false}
+{"question": "Garda recruitment numbers", "answerable": true, "gold_passage_ids": [], "reviewed": false}
+{"question": "fishing industry quotas Brexit", "answerable": true, "gold_passage_ids": [], "reviewed": false}
+{"question": "Mercosur beef farmers", "answerable": true, "gold_passage_ids": [], "reviewed": false}
+{"question": "cancer drug reimbursement delays", "answerable": true, "gold_passage_ids": [], "reviewed": false}
+{"question": "sewage treatment plants capacity", "answerable": true, "gold_passage_ids": [], "reviewed": false}
+{"question": "Irish language schools funding", "answerable": true, "gold_passage_ids": [], "reviewed": false}
+{"question": "cycle lanes Dublin BusConnects", "answerable": true, "gold_passage_ids": [], "reviewed": false}
+{"question": "road deaths speed limits", "answerable": true, "gold_passage_ids": [], "reviewed": false}
+{"question": "Holly Cairns childcare", "answerable": true, "gold_passage_ids": [], "reviewed": false}
+{"question": "eviction ban ending", "answerable": true, "gold_passage_ids": [], "reviewed": false}
+{"question": "online safety social media children", "answerable": true, "gold_passage_ids": [], "reviewed": false}
+{"question": "disability services respite", "answerable": true, "gold_passage_ids": [], "reviewed": false}
+{"question": "Citizens Assembly drugs use", "answerable": true, "gold_passage_ids": [], "reviewed": false}
+{"question": "insurance costs for small businesses", "answerable": true, "gold_passage_ids": [], "reviewed": false}
+{"question": "school transport tickets", "answerable": true, "gold_passage_ids": [], "reviewed": false}
+{"question": "dental treatment medical card", "answerable": true, "gold_passage_ids": [], "reviewed": false}
+{"question": "forestry ash dieback", "answerable": true, "gold_passage_ids": [], "reviewed": false}
+{"question": "AI regulation", "answerable": true, "gold_passage_ids": [], "reviewed": false}
+{"question": "Lebanon Irish peacekeepers", "answerable": true, "gold_passage_ids": [], "reviewed": false}
+{"question": "prison overcrowding", "answerable": true, "gold_passage_ids": [], "reviewed": false}
+{"question": "credit unions mortgages", "answerable": true, "gold_passage_ids": [], "reviewed": false}
+{"question": "bogus self-employment construction", "answerable": true, "gold_passage_ids": [], "reviewed": false}
+{"question": "racing industry greyhounds funding", "answerable": true, "gold_passage_ids": [], "reviewed": false}
+{"question": "mental health services CAMHS waiting", "answerable": true, "gold_passage_ids": [], "reviewed": false}
+{"question": "museum funding", "answerable": true, "gold_passage_ids": [], "reviewed": false}
+{"question": "What is the capital of France?", "answerable": false, "gold_passage_ids": [], "reviewed": false}
+{"question": "best pizza recipe in Naples", "answerable": false, "gold_passage_ids": [], "reviewed": false}
+{"question": "quantum teleportation minister policy", "answerable": false, "gold_passage_ids": [], "reviewed": false}
+{"question": "How do I install Python on Windows?", "answerable": false, "gold_passage_ids": [], "reviewed": false}
+{"question": "Who painted the Mona Lisa?", "answerable": false, "gold_passage_ids": [], "reviewed": false}
+{"question": "lyrics of Bohemian Rhapsody", "answerable": false, "gold_passage_ids": [], "reviewed": false}
+{"question": "NBA finals score Lakers Celtics", "answerable": false, "gold_passage_ids": [], "reviewed": false}
+{"question": "symptoms of vitamin K deficiency in cats", "answerable": false, "gold_passage_ids": [], "reviewed": false}
+{"question": "Zyxqv submarines treaty", "answerable": false, "gold_passage_ids": [], "reviewed": false}
+{"question": "distance from Earth to Neptune", "answerable": false, "gold_passage_ids": [], "reviewed": false}
+{"question": "chess opening Sicilian defence strategy", "answerable": false, "gold_passage_ids": [], "reviewed": false}
+{"question": "write a poem about penguins", "answerable": false, "gold_passage_ids": [], "reviewed": false}
+{"question": "bitcoin price prediction halving", "answerable": false, "gold_passage_ids": [], "reviewed": false}
+{"question": "how to train a golden retriever puppy", "answerable": false, "gold_passage_ids": [], "reviewed": false}
+{"question": "How tall is Mount Everest?", "answerable": false, "gold_passage_ids": [], "reviewed": false}
+{"question": "recipe for chocolate brownies", "answerable": false, "gold_passage_ids": [], "reviewed": false}
+{"question": "Who wrote Harry Potter?", "answerable": false, "gold_passage_ids": [], "reviewed": false}
+{"question": "best laptop for gaming", "answerable": false, "gold_passage_ids": [], "reviewed": false}
+{"question": "Premier League top scorer Haaland", "answerable": false, "gold_passage_ids": [], "reviewed": false}
+{"question": "How do vaccines for dogs work?", "answerable": false, "gold_passage_ids": [], "reviewed": false}
+{"question": "JavaScript array sort function", "answerable": false, "gold_passage_ids": [], "reviewed": false}
+{"question": "Taylor Swift tour dates", "answerable": false, "gold_passage_ids": [], "reviewed": false}
+{"question": "meaning of dreams about falling", "answerable": false, "gold_passage_ids": [], "reviewed": false}
+{"question": "how to tie a tie", "answerable": false, "gold_passage_ids": [], "reviewed": false}
+{"question": "Japanese grammar particles", "answerable": false, "gold_passage_ids": [], "reviewed": false}
+{"question": "planets with rings in solar system", "answerable": false, "gold_passage_ids": [], "reviewed": false}
+{"question": "cheapest flights to Bangkok", "answerable": false, "gold_passage_ids": [], "reviewed": false}
+{"question": "guitar chords for beginners", "answerable": false, "gold_passage_ids": [], "reviewed": false}
+{"question": "What is photosynthesis?", "answerable": false, "gold_passage_ids": [], "reviewed": false}
+{"question": "Pokemon evolution chart", "answerable": false, "gold_passage_ids": [], "reviewed": false}
+{"question": "Pearse Doherty mortgage interest rates", "answerable": true, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "Is the government doing enough about homelessness?", "answerable": true, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "turf cutting ban", "answerable": true, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "hare coursing legislation", "answerable": true, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "Defence Forces pay and retention", "answerable": true, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "Why are ambulances delayed?", "answerable": true, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "broadband rollout rural homes", "answerable": true, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "Traveller accommodation budget underspend", "answerable": true, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "abortion services legislation", "answerable": true, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "Catherine Connolly neutrality", "answerable": true, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "sugar tax drinks", "answerable": true, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "drink driving penalties", "answerable": true, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "lough neagh pollution", "answerable": true, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "undocumented Irish in the United States", "answerable": true, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "maternity leave cancer", "answerable": true, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "RTE payments scandal Tubridy", "answerable": true, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "tracker mortgage scandal banks", "answerable": true, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "CervicalCheck scandal", "answerable": true, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "zero hour contracts workers", "answerable": true, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "Leaving Cert calculated grades", "answerable": true, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "dog breeding puppy farms", "answerable": true, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "primary school class sizes", "answerable": true, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "nursing homes Covid deaths", "answerable": true, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "fuel allowance eligibility pensioners", "answerable": true, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "Seán Canney flooding", "answerable": true, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "Who directed the film Inception?", "answerable": false, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "boiling point of liquid nitrogen", "answerable": false, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "How many moons does Jupiter have?", "answerable": false, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "best sushi restaurants in Tokyo", "answerable": false, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "python pandas merge dataframes", "answerable": false, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "history of the Aztec empire", "answerable": false, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "who invented the telephone", "answerable": false, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "learn to play the ukulele", "answerable": false, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "Super Bowl halftime show performers", "answerable": false, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "marathon training plan for beginners", "answerable": false, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "knitting pattern for baby socks", "answerable": false, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "Minecraft redstone tutorial", "answerable": false, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "What colour is a giraffe's tongue?", "answerable": false, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "Roman emperor Caligula biography", "answerable": false, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "fix a leaking kitchen tap", "answerable": false, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "Mozart piano sonata number eleven", "answerable": false, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "tallest building in Dubai", "answerable": false, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "translate hello into Korean", "answerable": false, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "Marvel movies in chronological order", "answerable": false, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "how long do hamsters live", "answerable": false, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "crossword clue seven letters", "answerable": false, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "average weight of a blue whale", "answerable": false, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "Spanish subjunctive exercises", "answerable": false, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "volcano eruption Hawaii 1984", "answerable": false, "gold_passage_ids": [], "reviewed": false, "held_out": true}
+{"question": "chocolate cake without eggs", "answerable": false, "gold_passage_ids": [], "reviewed": false, "held_out": true}

@@ -33,3 +33,15 @@ async def test_gate_rejects_when_active_and_queue_full():
             pass
     release.set()
     await task
+
+
+@pytest.mark.asyncio
+async def test_rate_limiter_forgets_idle_clients(monkeypatch):
+    now = [100.0]
+    monkeypatch.setattr("dail_llm.api.runtime.time.monotonic", lambda: now[0])
+    limiter = RateLimiter(requests=1, window_seconds=30)
+    for client in range(50):
+        await limiter.allow(str(client))
+    now[0] += 31
+    assert await limiter.allow("new") == (True, 0)
+    assert set(limiter._events) == {"new"}
