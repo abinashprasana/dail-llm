@@ -37,7 +37,7 @@ GENERATE_TEMPERATURE = 0.8
 def load_model(ckpt_path: Path, device: torch.device):
     if not ckpt_path.exists():
         raise FileNotFoundError(f"Checkpoint not found: {ckpt_path}")
-    ckpt = torch.load(ckpt_path.as_posix(), map_location=device, weights_only=False)
+    ckpt = torch.load(ckpt_path.as_posix(), map_location=device, weights_only=True)
     stoi = ckpt["vocab"]
     cfg = ckpt["config"]
 

@@ -5,12 +5,17 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import time
 from datetime import UTC, datetime
 from pathlib import Path
 
 from dail_llm.qa.answer import ask
+from dail_llm.qa.corpus import fold
 from dail_llm.qa.index import SQLiteRetriever
+
+# A keyword match in a shorter speech is rarely an answer.
+USEFUL_CHARS = 150
 
 
 def load_questions(path: Path) -> list[dict]:
@@ -20,6 +25,16 @@ def load_questions(path: Path) -> list[dict]:
                        "answerable" not in row for row in rows):
         raise ValueError("Questions need question, gold_passage_ids and answerable")
     return rows
+
+
+def useful_share(row: dict, sources: list[dict]) -> float | None:
+    """Share of five results that hold every expected pattern, a rough relevance proxy."""
+    patterns = row.get("expected_patterns")
+    if not patterns:
+        return None
+    texts = [fold(f"{s['text']} {s['title']} {s['speaker']}") for s in sources
+             if len(s["text"]) >= USEFUL_CHARS]
+    return sum(all(re.search(p, text) for p in patterns) for text in texts) / 5
 
 
 def evaluate_local(rows: list[dict], retriever: SQLiteRetriever) -> dict:
@@ -42,6 +57,7 @@ def evaluate_local(rows: list[dict], retriever: SQLiteRetriever) -> dict:
             "graph_recall_at_5": len(gold & graph_ids) / len(gold) if gold else None,
             "baseline_ms": baseline_ms, "graph_ms": graph_ms,
             "graph_status": graph["status"],
+            "useful_at_5": useful_share(row, graph["sources"]),
             "refusal_correct": (graph["status"] == "insufficient_evidence")
             == (not row["answerable"]),
             "citation_ids_valid": set(graph["citation_ids"]) <= graph_ids,
@@ -57,6 +73,12 @@ def evaluate_local(rows: list[dict], retriever: SQLiteRetriever) -> dict:
                                               if x["baseline_recall_at_5"] is not None]),
                 "graph_recall_at_5": mean([x["graph_recall_at_5"] for x in results
                                            if x["graph_recall_at_5"] is not None]),
+                "useful_at_5": mean([x["useful_at_5"] for x in results
+                                     if x["useful_at_5"] is not None]),
+                "answerable_kept": mean([int(x["refusal_correct"]) for x in results
+                                         if x["answerable"]]),
+                "unanswerable_refused": mean([int(x["refusal_correct"]) for x in results
+                                              if not x["answerable"]]),
                 "refusal_accuracy": mean([int(x["refusal_correct"]) for x in results]),
                 "citation_id_validity": mean([int(x["citation_ids_valid"]) for x in results]),
                 "baseline_latency_ms": mean([x["baseline_ms"] for x in results]),

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import unicodedata
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -78,7 +79,14 @@ def corpus_checksum(paths: list[Path]) -> str:
 
 
 def words(text: str) -> list[str]:
-    return re.findall(r"[^\W_]+", text.casefold(), flags=re.UNICODE)
+    # Decomposed fadas (common in pasted text) would otherwise split words apart.
+    return re.findall(r"[^\W_]+", unicodedata.normalize("NFC", text).casefold())
+
+
+def fold(text: str) -> str:
+    """Casefold and drop accents, matching how the search index compares words."""
+    return "".join(char for char in unicodedata.normalize("NFD", text.casefold())
+                   if not unicodedata.combining(char))
 
 
 QUERY_STOPWORDS = {
@@ -86,9 +94,23 @@ QUERY_STOPWORDS = {
     "did", "do", "for", "from", "has", "have", "how", "in", "is", "of", "on",
     "said", "say", "the", "to", "was", "were", "what", "when", "who", "why",
     "na", "agus", "ar", "sa", "sé", "sí",
+    "are", "as", "at", "be", "been", "being", "can", "could", "discussed", "does", "had",
+    "it", "its", "me", "mentioned", "or", "tell", "that", "there", "they", "this", "we",
+    "which", "with", "you",
 }
 
 
 def query_terms(text: str) -> list[str]:
     return [token for token in words(text) if token not in QUERY_STOPWORDS
-            and not (len(token) == 4 and token.isdigit())][:16]
+            and not (len(token) == 4 and token.isdigit())
+            and not (len(token) == 1 and token.isalpha())][:16]
+
+
+MONTH_NAMES = {"january", "february", "march", "april", "may", "june", "july",
+               "august", "september", "october", "november", "december"}
+
+
+def topic_terms(terms: list[str]) -> list[str]:
+    """Drop day numbers and months, which speeches rarely repeat, unless nothing is left."""
+    return [term for term in terms
+            if not term.isdigit() and term not in MONTH_NAMES] or terms

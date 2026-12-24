@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import sqlite3
 import time
 import uuid
 from contextlib import asynccontextmanager
@@ -24,6 +25,8 @@ from dail_llm.api.schemas import (
     GenerateRequest,
     GenerateResponse,
     HealthResponse,
+    PredictRequest,
+    PredictResponse,
     QARequest,
     ResearchInspectRequest,
 )
@@ -33,6 +36,7 @@ from dail_llm.config import (
     MAX_CONCURRENT_INFERENCE,
     MAX_QUEUED_INFERENCE,
     PLOTS_DIR,
+    PREDICT_RATE_LIMIT_REQUESTS,
     PROJECT_ROOT,
     RATE_LIMIT_REQUESTS,
     RATE_LIMIT_WINDOW_SECONDS,
@@ -51,6 +55,19 @@ class JsonFormatter(logging.Formatter):
                 payload[key] = getattr(record, key)
         return json.dumps(payload, ensure_ascii=False)
 
+
+SITE_CSP = (
+    "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
+    "script-src 'self'; connect-src 'self' http://localhost:8000; "
+    "font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+)
+# FastAPI's Swagger page loads its assets from a CDN and starts from an inline script.
+DOCS_CSP = (
+    "default-src 'self'; img-src 'self' data: https://fastapi.tiangolo.com; "
+    "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+    "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+    "object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+)
 
 logger = logging.getLogger("dail_llm.api")
 if not logger.handlers:
@@ -89,22 +106,29 @@ def create_app(load_model_on_start: bool = True) -> FastAPI:
             try:
                 app.state.model_service = await anyio.to_thread.run_sync(ModelService)
                 logger.info("model_loaded")
-            except Exception as exc:  # Keep health endpoint available on failure.
-                app.state.model_error = str(exc)
+            except Exception:  # Keep health endpoint available on failure.
+                app.state.model_error = "The model could not be loaded."
                 logger.exception("model_load_failed")
         qa_index = Path(os.getenv("DAIL_QA_INDEX", str(PROJECT_ROOT / "data" /
                                                       "oireachtas" / "passages.sqlite")))
-        if os.getenv("DAIL_D1_DATABASES"):
-            from dail_llm.qa.index import D1Retriever
+        try:
+            if os.getenv("DAIL_D1_DATABASES"):
+                from dail_llm.qa.index import D1Retriever
 
-            databases = {int(year): database_id for year, database_id in
-                         json.loads(os.environ["DAIL_D1_DATABASES"]).items()}
-            coverage = json.loads(os.environ["DAIL_QA_COVERAGE"])
-            app.state.qa_retriever = D1Retriever(databases, coverage)
-        elif qa_index.exists():
-            from dail_llm.qa.index import SQLiteRetriever
+                databases = {int(year): database_id for year, database_id in
+                             json.loads(os.environ["DAIL_D1_DATABASES"]).items()}
+                coverage = json.loads(os.environ["DAIL_QA_COVERAGE"])
+                app.state.qa_retriever = D1Retriever(databases, coverage)
+            elif qa_index.exists():
+                from dail_llm.qa.index import SQLiteRetriever
 
-            app.state.qa_retriever = SQLiteRetriever(qa_index)
+                retriever = SQLiteRetriever(qa_index)
+                if retriever.coverage()["passages"]:
+                    app.state.qa_retriever = retriever
+                else:
+                    logger.warning("qa_index_empty")
+        except Exception:  # A bad index must not take the other pages down.
+            logger.exception("qa_index_unavailable")
         try:
             summary = json.loads((public_research / "summary.json").read_text(encoding="utf-8"))
             app.state.research_release = summary["release_id"]
@@ -129,11 +153,17 @@ def create_app(load_model_on_start: bool = True) -> FastAPI:
         title="Dáil LLM API",
         version=__version__,
         docs_url="/api/docs",
+        redoc_url=None,
         openapi_url="/api/openapi.json",
         lifespan=lifespan,
     )
     app.state.gate = InferenceGate(MAX_CONCURRENT_INFERENCE, MAX_QUEUED_INFERENCE)
     app.state.rate_limiter = RateLimiter(RATE_LIMIT_REQUESTS, RATE_LIMIT_WINDOW_SECONDS)
+    # One forward pass per request, sent while a visitor types: a separate allowance
+    # keeps it from using up the one for generation.
+    app.state.predict_limiter = RateLimiter(
+        PREDICT_RATE_LIMIT_REQUESTS, RATE_LIMIT_WINDOW_SECONDS
+    )
     app.state.qa_daily_limiter = RateLimiter(
         int(os.getenv("DAIL_QA_DAILY_REQUESTS", "100")), 24 * 60 * 60
     )
@@ -166,10 +196,11 @@ def create_app(load_model_on_start: bool = True) -> FastAPI:
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
         response.headers["Content-Security-Policy"] = (
-            "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
-            "script-src 'self'; connect-src 'self' http://localhost:8000; "
-            "font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+            DOCS_CSP if request.url.path == "/api/docs" else SITE_CSP
         )
+        if request.url.path.startswith("/assets/") and response.status_code in (200, 206, 304):
+            # Vite puts a content hash in these names, so a changed file has a new URL.
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
         logger.info(
             "request",
             extra={
@@ -191,8 +222,9 @@ def create_app(load_model_on_start: bool = True) -> FastAPI:
             )
         return model_service
 
-    async def enforce_rate_limit(request: Request) -> None:
-        allowed, retry_after = await request.app.state.rate_limiter.allow(_client_key(request))
+    async def enforce_rate_limit(request: Request, limiter: RateLimiter | None = None) -> None:
+        limiter = limiter or request.app.state.rate_limiter
+        allowed, retry_after = await limiter.allow(_client_key(request))
         if not allowed:
             raise HTTPException(
                 status_code=429,
@@ -263,6 +295,17 @@ def create_app(load_model_on_start: bool = True) -> FastAPI:
         except PromptValidationError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
 
+    @app.post("/api/v1/predict", response_model=PredictResponse)
+    async def predict(payload: PredictRequest, request: Request):
+        await enforce_rate_limit(request, request.app.state.predict_limiter)
+        try:
+            async with request.app.state.gate.slot():
+                return await anyio.to_thread.run_sync(service(request).predict, payload.prompt)
+        except BusyError as exc:
+            raise HTTPException(429, str(exc), headers={"Retry-After": "3"}) from exc
+        except PromptValidationError as exc:
+            raise HTTPException(422, str(exc)) from exc
+
     @app.get("/api/v1/research/capabilities")
     async def research_capabilities(request: Request):
         return {
@@ -303,7 +346,7 @@ def create_app(load_model_on_start: bool = True) -> FastAPI:
             raise HTTPException(429, str(exc), headers={"Retry-After": "3"}) from exc
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
-        except (RuntimeError, OSError) as exc:
+        except (RuntimeError, OSError, sqlite3.Error) as exc:
             logger.warning("qa_backend_unavailable: %s", exc)
             raise HTTPException(503, "Debate search is temporarily unavailable.") from exc
 
@@ -342,6 +385,8 @@ def create_app(load_model_on_start: bool = True) -> FastAPI:
 
     @app.get("/{path:path}", include_in_schema=False)
     async def frontend(path: str):
+        if path == "api" or path.startswith("api/"):
+            raise HTTPException(404, "Unknown API endpoint.")
         candidate = frontend_dist / path
         if path and candidate.is_file() and frontend_dist in candidate.resolve().parents:
             return FileResponse(candidate)

@@ -94,6 +94,24 @@ class ModelService:
             "filtered_characters": unsupported,
         }
 
+    def predict(self, prompt: str, limit: int = 8) -> dict:
+        """Return the most likely next characters at temperature 1."""
+        filtered, unsupported = self._prepare_prompt(prompt)
+        ids = self.tokenizer.encode(filtered)[-self.model.block_size:]
+        with torch.no_grad():
+            logits = self.model(ids.unsqueeze(0).to(self.wrapper.device))[0]
+        top = torch.softmax(logits[0, -1], dim=-1).topk(min(limit, logits.size(-1)))
+        return {
+            "prompt": filtered,
+            "predictions": [
+                {"character": self.tokenizer.itos[int(i)],
+                 "label": _visible_label(self.tokenizer.itos[int(i)]),
+                 "probability": float(p)}
+                for p, i in zip(top.values, top.indices, strict=True)
+            ],
+            "filtered_characters": unsupported,
+        }
+
     def metadata(self) -> dict:
         config = self.wrapper.config
         manifest = _read_json(DATASET_MANIFEST_PATH)

@@ -36,6 +36,22 @@ class AttentionResponse(BaseModel):
     filtered_characters: list[str]
 
 
+class PredictRequest(BaseModel):
+    prompt: str = Field(min_length=1, max_length=256)
+
+
+class NextCharacter(BaseModel):
+    character: str
+    label: str
+    probability: float
+
+
+class PredictResponse(BaseModel):
+    prompt: str
+    predictions: list[NextCharacter]
+    filtered_characters: list[str]
+
+
 class HealthResponse(BaseModel):
     status: str
     version: str

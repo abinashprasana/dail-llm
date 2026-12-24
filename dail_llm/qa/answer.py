@@ -3,20 +3,27 @@
 from __future__ import annotations
 
 import json
+import logging
+import math
 import os
 import re
-import urllib.error
 import urllib.request
 import uuid
 from contextlib import nullcontext
 from datetime import date
+from http.client import HTTPException
 from typing import Any, TypedDict
 
-from .corpus import Passage, query_terms, words
+from .corpus import Passage, fold, query_terms, topic_terms, words
 from .index import Retriever
+
+logger = logging.getLogger("dail_llm.api.qa")
 
 PROMPT_VERSION = "qa-claims-v1"
 MAX_EVIDENCE = 5
+# Share of the topical terms one passage must contain. Below 2/3, two words of a
+# three-word question are enough and most off-topic questions get through.
+MIN_TERM_COVERAGE = 0.7
 
 
 class QAState(TypedDict, total=False):
@@ -54,12 +61,9 @@ def select_query(state: QAState) -> QAState:
     return selected
 
 
-def retry_query(state: QAState) -> QAState:
-    stop = {"what", "has", "have", "been", "said", "about", "the", "in", "on", "by",
-            "dáil", "dail", "debate", "debates", "during", "was", "were", "and"}
-    terms = [word for word in words(state["question"]) if word not in stop
-             and not (len(word) == 4 and word.isdigit())]
-    return {"query": " ".join(terms) or state["question"], "attempts": 1}
+def retry_query(_: QAState) -> QAState:
+    """Mark the second attempt, which requires every topical term in one passage."""
+    return {"attempts": 1}
 
 
 def citations_valid(claims: object, passages: list[Passage]) -> bool:
@@ -78,14 +82,41 @@ def citations_valid(claims: object, passages: list[Passage]) -> bool:
     return True
 
 
+def _terms(question: str) -> set[str]:
+    return {fold(term) for term in topic_terms(query_terms(question))}
+
+
+def best_window(text: str, terms: set[str], size: int) -> str:
+    """Return the verbatim stretch holding the most distinct terms, or the opening on a tie."""
+    if len(text) <= size:
+        return text
+    hits = [(match.start(), match.end(), word) for match in re.finditer(r"[^\W_]+", text)
+            if (word := fold(match.group())) in terms]
+    start, most = 0, len({word for _, end, word in hits if end <= size})
+    for first, _, _ in hits:
+        # Keep some lead-in so the match is not the first word shown.
+        left = max(0, min(first - size // 5, len(text) - size))
+        found = len({word for begin, end, word in hits
+                     if begin >= left and end <= left + size})
+        if found > most:
+            start, most = left, found
+    end = start + size
+    if start and not text[start - 1].isspace():
+        start = text.find(" ", start, end) + 1 or start
+    if end < len(text) and not text[end].isspace():
+        end = text.rfind(" ", start, end) if " " in text[start:end] else end
+    return ("…" if start else "") + text[start:end].strip() + ("…" if end < len(text) else "")
+
+
 def _cloudflare_claims(question: str, passages: list[Passage]) -> list[dict]:
     account = os.getenv("CLOUDFLARE_ACCOUNT_ID")
     token = os.getenv("CLOUDFLARE_API_TOKEN")
     if not account or not token:
         raise RuntimeError("Answer model is not configured")
+    terms = _terms(question)
     evidence = "\n\n".join(
         f"ID: {p.passage_id}\nDate: {p.date}\nSpeaker: {p.speaker}\n"
-        f"Topic: {p.title}\nPassage: {p.text[:3500]}" for p in passages
+        f"Topic: {p.title}\nPassage: {best_window(p.text, terms, 3500)}" for p in passages
     )
     prompt = (
         "You report only what speakers said in the supplied Dáil passages. "
@@ -125,16 +156,20 @@ def _cloudflare_claims(question: str, passages: list[Passage]) -> list[dict]:
                 usage_details={"input": usage.get("prompt_tokens", 0),
                                "output": usage.get("completion_tokens", 0)},
             )
-    raw = payload["result"]["response"].strip()
+    raw = payload["result"]["response"]
+    if isinstance(raw, dict):  # Workers AI can return JSON output already parsed.
+        return raw["claims"]
+    raw = raw.strip()
     if raw.startswith("```"):
         raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw)
     return json.loads(raw)["claims"]
 
 
-def _excerpt_answer(passages: list[Passage]) -> str:
+def _excerpt_answer(question: str, passages: list[Passage]) -> str:
+    terms = _terms(question)
     return "\n".join(
-        f"{passage.speaker}, {passage.date}: “{passage.text[:360].rstrip()}"
-        f"{'…' if len(passage.text) > 360 else ''}” [{passage.passage_id}]"
+        f"{passage.speaker}, {passage.date}: "
+        f"“{best_window(passage.text, terms, 360)}” [{passage.passage_id}]"
         for passage in passages[:3]
     )
 
@@ -150,25 +185,27 @@ def build_graph(retriever: Retriever):
         backend: Any
         start_date: str | None = None
         end_date: str | None = None
+        match_all: bool = False
         model_config = ConfigDict(arbitrary_types_allowed=True)
 
         def _get_relevant_documents(self, query: str, *, run_manager=None):
             return [Document(page_content=p.text, metadata=p.as_dict())
                     for p in self.backend.search(query, self.start_date, self.end_date,
-                                                 MAX_EVIDENCE)]
+                                                 MAX_EVIDENCE, self.match_all)]
 
     def retrieve(state: QAState) -> QAState:
         adapter = SpeechRetriever(backend=retriever, start_date=state.get("start_date"),
-                                  end_date=state.get("end_date"))
+                                  end_date=state.get("end_date"),
+                                  match_all=state.get("attempts", 0) > 0)
         found = [Passage(**doc.metadata) for doc in adapter.invoke(state["query"])]
         return {"passages": found}
 
     def grade(state: QAState) -> QAState:
         passages = state.get("passages", [])
-        terms = set(query_terms(state["question"]))
-        required = min(2, len(terms))
+        terms = _terms(state["question"])
+        required = max(min(2, len(terms)), math.ceil(MIN_TERM_COVERAGE * len(terms)))
         supported = any(
-            len(terms & set(words(" ".join((p.text, p.title, p.speaker))))) >= required
+            len(terms & set(words(fold(" ".join((p.text, p.title, p.speaker)))))) >= required
             for p in passages
         ) if required else False
         return {"status": "evidence_found" if supported else "no_evidence"}
@@ -188,9 +225,12 @@ def build_graph(retriever: Retriever):
                     "cited_ids": list(dict.fromkeys(
                         item for claim in claims for item in claim["citation_ids"]
                     ))}
-        except (RuntimeError, ValueError, KeyError, json.JSONDecodeError,
-                urllib.error.URLError, TimeoutError):
-            return {"answer": _excerpt_answer(passages), "status": "sources_only",
+        except (RuntimeError, ValueError, KeyError, TypeError, AttributeError,
+                OSError, HTTPException) as exc:
+            if os.getenv("CLOUDFLARE_ACCOUNT_ID") and os.getenv("CLOUDFLARE_API_TOKEN"):
+                logger.warning("qa_answer_fallback: %s: %s", type(exc).__name__, exc)
+            return {"answer": _excerpt_answer(state["question"], passages),
+                    "status": "sources_only",
                     "cited_ids": [p.passage_id for p in passages[:3]]}
 
     def refuse(_: QAState) -> QAState:
@@ -207,9 +247,11 @@ def build_graph(retriever: Retriever):
     graph.add_edge(START, "analyze")
     graph.add_edge("analyze", "retrieve")
     graph.add_edge("retrieve", "grade")
+    # With a single term, requiring every term would only repeat the first search.
     graph.add_conditional_edges("grade", lambda state: (
         "generate" if state["status"] == "evidence_found" else
-        "retry" if state.get("attempts", 0) == 0 else "refuse"
+        "retry" if state.get("attempts", 0) == 0
+        and len(_terms(state["question"])) > 1 else "refuse"
     ), {"generate": "generate", "retry": "retry", "refuse": "refuse"})
     graph.add_edge("retry", "retrieve")
     graph.add_edge("generate", END)

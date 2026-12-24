@@ -37,5 +37,10 @@ def test_checkpoint_loads_and_generates():
         "matrices",
         "filtered_characters",
     }
+    predictions = service.predict("The Minister for")["predictions"]
+    chances = [item["probability"] for item in predictions]
+    assert len(chances) == 8 and chances == sorted(chances, reverse=True)
+    assert 0 < sum(chances) <= 1.00001
+    assert predictions[0]["label"] == "space"
     with pytest.raises(PromptValidationError):
         service.attention("The Minister for", layer=99, head=0)
