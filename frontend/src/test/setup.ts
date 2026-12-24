@@ -31,4 +31,5 @@ class IntersectionObserverMock {
   disconnect() {}
 }
 
-vi.stubGlobal("IntersectionObserver", IntersectionObserverMock);
+// Assigned rather than stubbed, so a test that restores its own globals keeps it.
+globalThis.IntersectionObserver = IntersectionObserverMock as unknown as typeof IntersectionObserver;

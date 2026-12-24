@@ -18,18 +18,21 @@ const visuallyHidden = {
   border: 0,
 } as const;
 
+const axisLabel = (label: string) => label === "space" ? "␣" : label;
+const textLabel = (label: string) => label === "space" ? " " : label;
+
 function colorFor(value: number, maximum: number) {
   const t = maximum > 0 ? Math.min(1, Math.sqrt(value / maximum)) : 0;
-  const start = [9, 29, 23];
-  const middle = [44, 139, 104];
-  const end = [233, 226, 208];
+  const start = [20, 33, 63];
+  const middle = [147, 184, 245];
+  const end = [251, 247, 237];
   const source = t < 0.68 ? start : middle;
   const target = t < 0.68 ? middle : end;
   const local = t < 0.68 ? t / 0.68 : (t - 0.68) / 0.32;
   return `rgb(${source.map((channel, index) => Math.round(channel + (target[index] - channel) * local)).join(",")})`;
 }
 
-function Heatmap({ matrix, labels, title }: { matrix: number[][]; labels: string[]; title: string }) {
+function Heatmap({ matrix, labels, title, detailed }: { matrix: number[][]; labels: string[]; title: string; detailed: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const instructionsId = useId();
   const [pointerCell, setPointerCell] = useState<MatrixCell | null>(null);
@@ -57,7 +60,7 @@ function Heatmap({ matrix, labels, title }: { matrix: number[][]; labels: string
     const context = element.getContext("2d");
     if (!context) return;
     context.scale(ratio, ratio);
-    context.fillStyle = "#091d17";
+    context.fillStyle = "#14213f";
     context.fillRect(0, 0, size, size);
     const values = matrix.flat();
     const maximum = values.length > 0 ? Math.max(...values) : 0;
@@ -110,12 +113,20 @@ function Heatmap({ matrix, labels, title }: { matrix: number[][]; labels: string
   const keyLabel = activeCell ? (labels[activeCell.column] || `Character ${activeCell.column + 1}`) : "";
   const keyboardStatus = pointerCell === null && keyboardCell !== null;
 
+  const showAxes = detailed && rowCount <= 40;
+  const strip = detailed ? matrix[activeCell?.row ?? rowCount - 1] ?? [] : [];
+  const strongest = Math.max(...strip, 0);
+  const stripRow = activeCell?.row ?? rowCount - 1;
+
   return (
     <figure className="heatmap-figure">
       <span id={instructionsId} className="sr-only" style={visuallyHidden}>
         Focus the matrix and use the arrow keys to inspect query and key characters. Home moves to the first cell and End moves to the last.
       </span>
       <figcaption><span>{title}</span><small>Query ↓ · Key →</small></figcaption>
+      <div className={showAxes ? "heatmap-axes" : undefined}>
+      {showAxes && <div className="heatmap-columns" aria-hidden="true">{labels.map((label, index) => <span key={index} className={index === activeCell?.column ? "is-active" : ""}>{axisLabel(label)}</span>)}</div>}
+      {showAxes && <div className="heatmap-rows" aria-hidden="true">{labels.map((label, index) => <span key={index} className={index === activeCell?.row ? "is-active" : ""}>{axisLabel(label)}</span>)}</div>}
       <div className="heatmap-wrap">
         <canvas
           ref={canvas}
@@ -155,6 +166,15 @@ function Heatmap({ matrix, labels, title }: { matrix: number[][]; labels: string
           </div>
         )}
       </div>
+      </div>
+      {strip.length > 0 && (
+        <div className="attention-strip" aria-hidden="true">
+          <small>What “{labels[stripRow]}” (character {stripRow + 1}) reads</small>
+          <p>{labels.slice(0, stripRow + 1).map((label, index) => (
+            <span key={index} style={{ backgroundColor: `rgba(147, 184, 245, ${strongest > 0 ? (strip[index] ?? 0) / strongest * 0.6 : 0})` }}>{textLabel(label)}</span>
+          ))}</p>
+        </div>
+      )}
     </figure>
   );
 }
@@ -172,6 +192,7 @@ export function AttentionCanvas({ matrices, labels, layer, head }: {
           key={`${layer}-${head ?? "all"}-${index}`}
           matrix={matrix}
           labels={labels}
+          detailed={matrices.length === 1}
           title={`Layer ${layer + 1} · Head ${(head ?? index) + 1}`}
         />
       ))}

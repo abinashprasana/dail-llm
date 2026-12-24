@@ -4,6 +4,7 @@ import type {
   GenerationResult,
   HealthStatus,
   ModelMetadata,
+  PredictionResult,
   QACapabilities,
   QAResult,
 } from "./types";
@@ -52,6 +53,8 @@ export const api = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+  predict: (payload: { prompt: string }, signal: AbortSignal) =>
+    request<PredictionResult>("/api/v1/predict", { method: "POST", body: JSON.stringify(payload), signal }),
   attention: (payload: { prompt: string; layer: number; head: number | null }) =>
     request<AttentionResult>("/api/v1/attention", {
       method: "POST",

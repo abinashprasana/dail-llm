@@ -1,0 +1,57 @@
+/* The recorded prompt set in brass type, letter by letter */
+.walkthrough { display: grid; gap: 30px; }
+.walkthrough-stages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 28px; margin: 0; padding: 0; list-style: none; }
+.walkthrough-stages button { width: 100%; height: 100%; display: grid; align-content: start; gap: 6px; padding: 18px 0 0; border: 0; border-top: 2px solid var(--line-strong); color: var(--text-2); background: none; text-align: left; cursor: pointer; transition: color 180ms var(--ease), border-color 180ms var(--ease); }
+.walkthrough-stages button:hover { color: var(--text); }
+.walkthrough-stages button[aria-pressed="true"] { border-color: var(--brass); color: var(--text); }
+.walkthrough-stages strong { font-family: var(--display); font-size: 27px; font-weight: 400; line-height: 1.1; }
+.walkthrough-stages span { max-width: 40ch; font-size: 14px; line-height: 1.6; }
+.walkthrough-figure { min-width: 0; display: flex; flex-direction: column; margin: 0; padding: 20px 0 0; }
+.walkthrough-view { height: 210px; padding-inline: 14px; display: flex; flex-direction: column; justify-content: flex-end; }
+.walkthrough-line { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(23, minmax(0, 1fr)); gap: 2px; padding: 14px 14px 0; }
+.walkthrough-line::before { content: ""; position: absolute; z-index: -1; inset: auto 0 22px; height: 64px; border-radius: 5px; border-top: 5px solid #b98a35; background: linear-gradient(#22100c, #4a2218 55%, #6a3626 56%, #4a2218); box-shadow: 0 20px 26px rgba(5, 9, 20, .45); }
+.walkthrough-line button { min-width: 0; padding: 0; border: 0; color: var(--text); background: none; cursor: pointer; }
+.walkthrough-line b { height: 122px; display: grid; place-items: center; align-content: start; padding-top: 8px; color: #2b1c07; background: url("./media/sort-brass.webp") 0 0 / 100% 100%; font-family: var(--display); font-size: clamp(16px, 1.9vw, 26px); font-weight: 500; line-height: 1; transition: transform 220ms var(--ease), filter 180ms var(--ease); }
+.walkthrough-line button.is-active b { transform: translateY(-14px); filter: brightness(1.18); }
+.walkthrough-line small { display: block; height: 28px; padding-top: 24px; color: var(--text-2); font-size: 13px; font-variant-numeric: tabular-nums; text-align: center; }
+.walkthrough-line .walkthrough-next b { color: #f6eddb; background-image: url("./media/sort-lead.webp"); }
+.walkthrough-line .walkthrough-next.is-known b { color: #2b1c07; background-image: url("./media/sort-brass.webp"); animation: next-sets 420ms var(--ease); }
+@keyframes next-sets { from { transform: translateY(-46px) rotate(5deg); } 70% { transform: translateY(3px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .walkthrough-line button { opacity: 0; transform: translateY(-60px) rotate(4deg); }
+  .walkthrough-line.is-set button { opacity: 1; transform: none; transition: opacity 180ms, transform 380ms var(--ease); transition-delay: calc(var(--i) * 38ms); }
+}
+.walkthrough-weights { height: 130px; display: grid; grid-template-columns: repeat(23, minmax(0, 1fr)); gap: 2px; align-items: end; margin-bottom: 6px; }
+.walkthrough-weights i { border-radius: 4px 4px 0 0; background: linear-gradient(var(--data), rgba(147, 184, 245, .25)); opacity: .55; transition: height 220ms var(--ease), opacity 180ms var(--ease); }
+.walkthrough-weights i.is-active { opacity: 1; }
+.walkthrough-letter { display: flex; align-items: center; justify-content: center; gap: 34px; margin: 0 0 26px; font-family: var(--display); font-size: 128px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.walkthrough-letter b { min-width: 1ch; font-weight: 400; text-align: right; }
+.walkthrough-letter span { min-width: 2ch; color: var(--brass); }
+.walkthrough-letter i { width: 90px; height: 2px; background: var(--line-strong); }
+.walkthrough-heads { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: auto; }
+.walkthrough-heads button { min-width: 36px; min-height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--text-2); background: none; font-size: 13px; cursor: pointer; }
+.walkthrough-heads button[aria-pressed="true"] { border-color: var(--data); color: var(--text); background: var(--strong); }
+.walkthrough-window { display: grid; grid-template-columns: repeat(32, 1fr); gap: 4px; margin-bottom: 26px; }
+.walkthrough-window i { height: 14px; border-radius: 2px; background: #2a4274; }
+.walkthrough-window .is-filled { background: var(--data); }
+.walkthrough-bars { display: grid; gap: 10px; margin: 0 0 24px; padding: 0; list-style: none; }
+.walkthrough-bars li { display: grid; grid-template-columns: 30px 1fr 58px; gap: 12px; align-items: center; }
+.walkthrough-bars span { font-family: var(--display); font-size: 23px; line-height: 1; text-align: center; }
+.walkthrough-bars i { height: 14px; border-radius: 0 4px 4px 0; background: var(--brass); opacity: .55; transform-origin: left; animation: bar-grow 420ms var(--ease); }
+.walkthrough-bars .is-top i { opacity: 1; }
+.walkthrough-bars em { font-size: 14px; font-style: normal; font-variant-numeric: tabular-nums; text-align: right; }
+@keyframes bar-grow { from { transform: scaleX(0); } }
+.walkthrough-readout { min-height: 3.2em; margin: 28px 0 20px; font-size: 16px; line-height: 1.6; }
+.walkthrough-figure figcaption { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); color: var(--text-2); font-size: 13px; line-height: 1.6; }
+@media (max-width: 780px) {
+  .walkthrough-stages { grid-template-columns: 1fr 1fr; gap: 18px; }
+  .walkthrough-stages button[aria-pressed="false"] span { display: none; }
+  .walkthrough-stages strong { font-size: 24px; }
+  .walkthrough-view, .walkthrough-line { padding-inline: 4px; }
+  .walkthrough-line, .walkthrough-weights { gap: 1px; }
+  .walkthrough-line b { height: 58px; padding-top: 6px; background-size: 100% 180%; }
+  .walkthrough-line::before { height: 34px; }
+  .walkthrough-line small { visibility: hidden; }
+  .walkthrough-letter { gap: 24px; font-size: 96px; }
+  .walkthrough-window { gap: 2px; }
+}

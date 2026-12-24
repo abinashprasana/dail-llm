@@ -1,24 +1,58 @@
-import { ArrowRight, BookOpen, Cpu, Database, Fingerprint, FlaskConical, Search } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { motion, useInView, useReducedMotion } from "motion/react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api";
-import { ArchitectureFlow } from "../components/ArchitectureFlow";
 import { ArchiveStamp } from "../components/ArchiveStamp";
+import { EvidenceFigures } from "../components/EvidenceFigures";
 import { HeroScene } from "../components/HeroScene";
-import { MetricCard } from "../components/MetricCard";
+import { PositionStatement } from "../components/PositionStatement";
+import { LooseSheets, RecordObject } from "../components/RecordObjects";
+import type { ObjectName } from "../components/RecordObjects";
+import { ArchiveYears } from "../components/ArchiveYears";
+import portfolio from "../media/portfolio.webp";
 import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
-import { formatCompactNumber, formatMetric } from "../format";
+import { formatCompactNumber } from "../format";
 import type { EvaluationReport, ModelMetadata } from "../types";
 import published from "../published-evaluation.json";
 
 const MemorySequence = lazy(() => import("../components/MemorySequence").then(module => ({ default: module.MemorySequence })));
+const PredictionWalkthrough = lazy(() => import("../components/PredictionWalkthrough"));
 
-function DeferredMemorySequence() {
+function Deferred({ className, children }: { className: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const visible = useInView(ref, { once: true, margin: "1000px 0px" });
-  return <div ref={ref} className="memory-section-slot">{visible && <Suspense fallback={null}><MemorySequence /></Suspense>}</div>;
+  return <div ref={ref} className={className}>{visible && <Suspense fallback={null}>{children}</Suspense>}</div>;
+}
+
+const paths: Array<{ to: string; title: string; object: ObjectName; detail: string }> = [
+  { to: "/ask", title: "Ask the debates", object: "book", detail: "Find passages in the Official Report, with dates, speakers, and source links. Availability depends on the connected index." },
+  { to: "/lab", title: "Model Lab", object: "type", detail: "Prompt the 1950 character model and watch its next-character predictions." },
+  { to: "/research", title: "Research", object: "drawer", detail: "Separate experiments on speech memory and historical change." },
+];
+
+const REPLAY_AFTER_MS = 2_400;
+
+function ExplorePath({ path }: { path: (typeof paths)[number] }) {
+  const [run, setRun] = useState(0);
+  const lastRun = useRef(0);
+  const replay = () => {
+    const now = performance.now();
+    if (now - lastRun.current < REPLAY_AFTER_MS) return;
+    lastRun.current = now;
+    setRun((value) => value + 1);
+  };
+  return (
+    <Link to={path.to} className="explore-path" onPointerEnter={(event) => { if (event.pointerType === "mouse") replay(); }} onFocus={replay}>
+      <RecordObject name={path.object} run={run} />
+      <span className="explore-path-copy">
+        <strong>{path.title}</strong><ArrowRight size={22} aria-hidden="true" />
+        <small>{path.detail}</small>
+      </span>
+    </Link>
+  );
 }
 
 const fallbackArchitecture = {
@@ -27,6 +61,7 @@ const fallbackArchitecture = {
   n_layers: 4,
   n_heads: 8,
   parameters: 3_271_168,
+  vocab_size: 98,
 };
 
 export function HomePage() {
@@ -69,7 +104,8 @@ export function HomePage() {
     <div className="site-shell">
       <SiteHeader />
       <main id="main-content">
-        <section className="hero-section">
+        <section className="hero-section on-dark">
+          <div className="hero-stage">
           <div className="hero-grid page-width">
             <motion.div
               className="hero-copy"
@@ -107,42 +143,44 @@ export function HomePage() {
               <div className="hero-stat" key={stat.label}><strong>{stat.value}</strong><span>{stat.label}</span></div>
             ))}
           </div>
-        </section>
-
-        <section className="explore-section page-width" id="explore" aria-labelledby="explore-heading">
-          <div className="explore-heading">
-            <div className="eyebrow"><span /> Three ways in</div>
-            <h2 id="explore-heading">Follow the question that interests you</h2>
-          </div>
-          <div className="explore-paths">
-            <Link to="/ask" className="explore-path"><span className="explore-path-icon"><Search size={21} /></span><span><strong>Ask the debates</strong><small>Find passages in the Official Report, with dates, speakers, and source links. Availability depends on the connected index.</small></span><ArrowRight size={20} aria-hidden="true" /></Link>
-            <Link to="/lab" className="explore-path"><span className="explore-path-icon"><Cpu size={21} /></span><span><strong>Model Lab</strong><small>Prompt the 1950 character model and inspect its predictions and measured results.</small></span><ArrowRight size={20} aria-hidden="true" /></Link>
-            <Link to="/research" className="explore-path"><span className="explore-path-icon"><FlaskConical size={21} /></span><span><strong>Research</strong><small>Explore separate experiments on speech memory and historical change.</small></span><ArrowRight size={20} aria-hidden="true" /></Link>
+          <p className="hero-arrival" aria-hidden="true">Every speech<br />became a page</p>
           </div>
         </section>
 
-        <section className="position-statement page-width" aria-label="Research position">
-          <div className="statement-mark">D</div>
-          <p>
-            The Lab shows the 1950 character model. The separate Research pilot tests speech memory and historical change, with its baselines and limits shown beside the results.
-          </p>
-        </section>
-
-        <section className="content-section model-section" id="model">
-          <div className="page-width split-heading">
-            <div>
-              <div className="eyebrow"><span /> Inside the model</div>
-              <h2>A compact transformer, shown stage by stage</h2>
+        <section className="explore-section on-blue" id="explore" aria-labelledby="explore-heading">
+          <LooseSheets items={[
+            { sheet: 2, x: 52, y: -150, width: 190, turn: 8, travel: 150 },
+            { sheet: 4, x: 78, y: 40, width: 150, turn: -12, travel: 90 },
+            { sheet: 3, x: 89, y: 130, width: 110, turn: 24, travel: 130 },
+          ]} />
+          <div className="page-width">
+            <div className="explore-heading">
+              <h2 id="explore-heading">Follow the question that interests you</h2>
             </div>
+            <div className="explore-paths">
+              {paths.map((path) => <ExplorePath path={path} key={path.to} />)}
+            </div>
+            <p className="image-credit">The paintings and film on this page are AI-generated illustrations, not images of the real chamber or archive.</p>
+          </div>
+        </section>
+
+        <PositionStatement />
+
+        <section className="content-section model-section on-dark" id="model">
+          <div className="page-width split-heading">
+            <h2>How the model reaches one character</h2>
             <p>
-              Every prediction passes through the same four-stage path. The model reads at most 256 characters,
-              applies causal attention, and estimates what comes next.
+              Every prediction follows the same four steps. Choose a step, then point at a character to follow it through.
             </p>
           </div>
-          <div className="page-width"><ArchitectureFlow /></div>
+          <Deferred className="page-width walkthrough-slot"><PredictionWalkthrough /></Deferred>
         </section>
 
-        <section className="content-section data-section" id="data">
+        <section className="content-section data-section on-light" id="data">
+          <LooseSheets items={[
+            { sheet: 1, x: 4, y: 0, width: 170, turn: -10, travel: 80 },
+            { sheet: 3, x: 87, y: 30, width: 130, turn: 16, travel: 90 },
+          ]} />
           <div className="page-width data-layout">
             <motion.div
               className="archive-card-reveal"
@@ -151,11 +189,11 @@ export function HomePage() {
               viewport={{ once: true, amount: 0.35 }}
             >
               <div className="archive-card">
-                <div className="archive-topline"><BookOpen size={16} /> Dataset provenance</div>
+                <img className="archive-portfolio" src={portfolio} alt="" width={1100} height={1476} loading="lazy" />
                 <div className="archive-title">Dáil Éireann<br />Parliamentary Debates</div>
                 <dl>
                   <div><dt>Source archive</dt><dd>1919–2013</dd></div>
-                  <div><dt>Selected material</dt><dd>{dateRange}</dd></div>
+                  <div><dt>Selected</dt><dd>{dateRange}</dd></div>
                   <div><dt>Accepted speeches</dt><dd>{speechCount}</dd></div>
                   <div><dt>Training corpus</dt><dd>{corpusSize}</dd></div>
                   <div><dt>Unit of language</dt><dd>Character</dd></div>
@@ -164,8 +202,8 @@ export function HomePage() {
               </div>
             </motion.div>
             <div className="data-copy">
-              <div className="eyebrow"><span /> The source material</div>
-              <h2>Parliamentary language carries its own rhythm</h2>
+              <h2>Where the model’s words come from</h2>
+              <ArchiveYears selected={corpus?.selected_date_min} />
               <p>
                 The current checkpoint uses a {corpusSize} filtered extraction from debates dated {dateRange}.
                 Speeches under 50 characters and speeches above a 40% non-ASCII threshold were excluded.
@@ -177,60 +215,47 @@ export function HomePage() {
               <a className="text-link" href="https://doi.org/10.7910/DVN/6MZN76" target="_blank" rel="noreferrer">
                 View the dataset citation <ArrowRight size={15} />
               </a>
-              <Link className="text-link archive-research-link" to="/research?view=methods">Read the research preparation method <ArrowRight size={15} /></Link>
+              <Link className="text-link" to="/research?view=methods">Read the research preparation method <ArrowRight size={15} /></Link>
             </div>
           </div>
         </section>
 
-        <DeferredMemorySequence />
+        <Deferred className="memory-section-slot"><MemorySequence /></Deferred>
 
-        <section className="content-section evidence-section" id="evidence">
+        <section className="content-section evidence-section on-light" id="evidence">
           <div className="page-width">
-            <div className="split-heading evidence-heading">
-              <div>
-                <div className="eyebrow"><span /> Published checkpoint</div>
-                <h2>Measured on held-out parliamentary text</h2>
-              </div>
+            <div className="split-heading">
+              <h2>Measured on <span className="nowrap">held-out</span> parliamentary text</h2>
               <p>
                 These measurements belong to the checkpoint served in the model lab. Research results use separate checkpoints and evaluation conventions.
               </p>
             </div>
             {evaluationError && <details className="service-note"><summary>Saved published evaluation</summary><p style={{ overflowWrap: "anywhere" }}>Source SHA-256: {published.source_sha256}</p></details>}
-            <div className="metric-grid">
-              <MetricCard index={0} label="Perplexity" value={formatMetric(evaluation?.metrics.perplexity, 2)} note="Average uncertainty on held-out characters" />
-              <MetricCard index={1} label="Bits per character" value={formatMetric(evaluation?.metrics.bits_per_character, 3)} note="Information required for each prediction" />
-              <MetricCard index={2} label="Next-character accuracy" value={formatMetric(evaluation?.metrics.next_character_accuracy, 1, { scale: 100, suffix: "%" })} note="Exact predictions across the test split" />
-              <MetricCard index={3} label="Checkpoint" value={evaluation?.checkpoint.name ?? "model_best.pt"} note="The weights used by this public instance" />
-            </div>
+            <EvidenceFigures metrics={evaluation?.metrics} vocabulary={architecture.vocab_size} />
 
             <div className="sample-ledger">
               <div className="sample-meta">
-                <span>Generated record</span>
+                <span>Generated sample</span>
                 <strong>Prompt: “The Minister for”</strong>
                 <small>Temperature 0.8 · 200 new characters</small>
               </div>
               <blockquote>{sample}</blockquote>
-              <Link className="sample-cta" to="/lab">Run a prompt <ArrowRight size={16} /></Link>
+              <Link className="text-link" to="/lab">Run a prompt <ArrowRight size={16} /></Link>
             </div>
           </div>
         </section>
 
-        <section className="lab-invitation">
+        <section className="lab-invitation on-mahogany">
           <div className="page-width lab-invitation-inner">
-            <div>
-              <div className="eyebrow light"><span /> Model lab</div>
-              <h2>Inspect the model while it works</h2>
+            <div className="lab-invitation-copy">
+              <h2>Give the model a sentence to finish</h2>
+              <p>Type a few words and see which character it expects next. The probabilities change as you write.</p>
+              <div className="invitation-actions">
+                <Link className="button button-primary" to="/lab">Enter the Model Lab <ArrowRight size={17} /></Link>
+                <Link className="text-link" to="/research">Explore the research <ArrowRight size={16} /></Link>
+              </div>
             </div>
-            <div className="lab-features">
-              <div><Cpu size={19} /><span>Generate locally</span></div>
-              <div><Fingerprint size={19} /><span>Read attention</span></div>
-              <div><FlaskConical size={19} /><span>Review evidence</span></div>
-              <div><Database size={19} /><span>Trace the dataset</span></div>
-            </div>
-            <div className="invitation-actions">
-              <Link className="button button-parchment" to="/lab">Enter the model lab <ArrowRight size={17} /></Link>
-              <Link className="text-link invitation-research" to="/research">Explore the research <ArrowRight size={16} /></Link>
-            </div>
+            <RecordObject name="type" />
           </div>
         </section>
       </main>

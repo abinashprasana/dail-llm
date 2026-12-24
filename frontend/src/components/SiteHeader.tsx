@@ -25,11 +25,11 @@ export function SiteHeader() {
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to main content</a>
-      <header className="site-header">
+      <header className="site-header on-dark">
         <div className="header-inner">
         <Link className="wordmark" to="/" aria-label="Dáil LLM home" onClick={() => setOpen(false)}>
-          <Seal size={30} />
-          <span>Dáil LLM</span>
+          <Seal />
+          <span>Dáil <b>LLM</b></span>
         </Link>
 
         <button
@@ -45,11 +45,11 @@ export function SiteHeader() {
         </button>
 
         <nav id="primary-navigation" className={`site-nav ${open ? "is-open" : ""}`} aria-label="Primary navigation">
+          <Link to="/" aria-current={pathname === "/" ? "page" : undefined} onClick={() => setOpen(false)}>Overview</Link>
           <Link to="/ask" aria-current={pathname === "/ask" ? "page" : undefined} onClick={() => setOpen(false)}>Ask the debates</Link>
           <Link to="/lab" aria-current={pathname === "/lab" ? "page" : undefined} onClick={() => setOpen(false)}>Model Lab</Link>
           <Link to="/research" aria-current={pathname === "/research" ? "page" : undefined} onClick={() => setOpen(false)}>Research</Link>
           <a href="/#data" onClick={() => setOpen(false)}>Data</a>
-          <Link className="nav-home" to="/" aria-current={pathname === "/" ? "page" : undefined} onClick={() => setOpen(false)}>Overview</Link>
         </nav>
         </div>
       </header>

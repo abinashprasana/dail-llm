@@ -1,0 +1,55 @@
+/* Painted objects. Each performs once; reduced motion shows the finished picture. */
+.record-object { display: block; container-type: inline-size; }
+.record-object-stage { position: relative; display: block; width: 100%; aspect-ratio: 10 / 7.4; }
+.record-object img { display: block; max-width: none; }
+.record-object :is(img, svg, .sort, .drawer-card, g, path) { animation-play-state: paused; animation-fill-mode: both; animation-timing-function: var(--ease); }
+.record-object.is-playing :is(img, svg, .sort, .drawer-card, g, path) { animation-play-state: running; }
+
+.book-open, .book-lines { position: absolute; left: 4%; bottom: 6%; width: 92%; height: auto; }
+.book-open { animation-name: book-opens; animation-duration: 700ms; animation-delay: 250ms; filter: drop-shadow(0 18px 16px rgba(5, 9, 20, .4)); }
+.book-closed { position: absolute; left: 31%; bottom: 6%; width: 38%; height: auto; opacity: 0; animation-name: book-leaves; animation-duration: 620ms; }
+.book-lines g { animation-name: appear; animation-duration: 260ms; }
+.book-lines path { fill: none; stroke: #6d6350; stroke-width: 5; stroke-dasharray: 46 7 71 8 34 7; opacity: .62; }
+.book-lines .book-mark { stroke: #e9b740; stroke-width: 24; stroke-dasharray: 1; opacity: .75; animation-name: draw; animation-duration: 520ms; animation-delay: 1150ms; }
+@keyframes book-opens { from { opacity: 0; transform: scaleX(.4) translateY(6%); } }
+@keyframes book-leaves { from { opacity: 1; transform: rotate(-3deg); } 40% { opacity: 1; transform: rotate(0); } to { opacity: 0; transform: scaleX(1.25); } }
+@keyframes appear { from { opacity: 0; } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+.tray { position: absolute; left: -4%; bottom: 14%; width: 108%; height: auto; filter: drop-shadow(0 18px 16px rgba(5, 9, 20, .4)); }
+.sort { position: absolute; bottom: 24.5%; width: 9.8%; animation-name: sort-drops; animation-duration: 420ms; }
+.sort img { width: 100%; height: auto; }
+.sort b { position: absolute; inset: 1% 0 auto; height: 25%; display: grid; place-items: center; color: #2b1c07; font-family: var(--display); font-size: 6cqw; font-weight: 500; line-height: 1; text-shadow: 0 1px rgba(255, 240, 200, .5); }
+.sort.is-unknown { opacity: 0; animation-name: sort-leaves; animation-duration: 480ms; }
+.sort.is-unknown b { color: #f6eddb; text-shadow: none; }
+@keyframes sort-drops { from { opacity: 0; transform: translateY(-65%) rotate(5deg); } 70% { transform: translateY(2%); } }
+@keyframes sort-leaves { from { opacity: 1; } 55% { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-60%) rotate(-9deg); } }
+
+.drawer { position: absolute; left: 10%; bottom: 0; width: 80%; height: auto; }
+.drawer-front { clip-path: polygon(48.4% 60.5%, 100% 43%, 100% 82%, 49.5% 100%); }
+.drawer-card { position: absolute; width: 38%; transform: skewY(-15.5deg); animation-name: card-rises; animation-duration: 560ms; }
+.drawer-card img { width: 100%; height: auto; }
+.drawer-card svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.drawer-card path { fill: none; stroke: #6d6350; stroke-width: 12; stroke-dasharray: 90 14 130 16 60 14; opacity: .6; }
+.drawer-card .is-marked { stroke: #e9b740; stroke-width: 44; opacity: .5; stroke-dasharray: none; }
+@keyframes card-rises { from { transform: skewY(-15.5deg) translateY(62%); } 75% { transform: skewY(-15.5deg) translateY(-5%); } }
+
+.loose-sheets { position: absolute; z-index: 3; inset: 0 0 auto; height: 0; pointer-events: none; }
+.loose-sheets img { position: absolute; height: auto; transform: rotate(var(--turn)); filter: drop-shadow(0 14px 12px rgba(5, 9, 20, .32)); }
+/* This sheet falls out of the hero, so it is only drawn where it can move. */
+.explore-section .loose-sheets img:first-child { display: none; }
+@supports (animation-timeline: view()) {
+  @media (min-width: 800px) and (min-aspect-ratio: 5/4) and (prefers-reduced-motion: no-preference) {
+    .explore-section .loose-sheets img:first-child { display: block; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .loose-sheets img { animation: sheet-drifts linear both; animation-timeline: view(); }
+    @keyframes sheet-drifts {
+      from { transform: translate(calc(var(--travel) * -.3), calc(var(--travel) * -1)) rotate(calc(var(--turn) - 34deg)); }
+      to { transform: translate(calc(var(--travel) * .3), var(--travel)) rotate(calc(var(--turn) + 34deg)); }
+    }
+  }
+}
+@media (max-width: 780px) { .loose-sheets img { scale: .62; } }
+@media (prefers-reduced-motion: reduce) { .record-object :is(img, svg, .sort, .drawer-card, g, path) { animation: none !important; } }
+@media (max-width: 1040px) { .data-section .loose-sheets img:last-child { display: none; } }
