@@ -40,7 +40,7 @@ It has grown since then. You can now search the Official Report and follow any r
 
 ## 🎬 Demo video
 
-<video src="https://github.com/user-attachments/assets/ccbbf2f4-8ad2-4889-8058-122107c6938c" controls width="100%"></video>
+<video src="https://github.com/user-attachments/assets/1a24fce6-994e-49ea-9d05-038f639d2df5" controls width="100%"></video>
 
 I recorded the debate search on my own machine with the full index, because it is not open on the public site yet. The paintings and film in the interface are AI-generated illustrations.
 
