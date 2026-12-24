@@ -40,13 +40,7 @@ It has grown since then. You can now search the Official Report and follow any r
 
 ## 🎬 Demo video
 
-<div align="center">
-
-[<img src="docs/images/demo-poster.webp" width="760" alt="Play the Dáil LLM demo video">](https://dail-llm.vercel.app/demo/dail-llm-demo.mp4)
-
-[**▶️ Watch the demo**](https://dail-llm.vercel.app/demo/dail-llm-demo.mp4) · 3 min 26 s · subtitled ([subtitle file](docs/dail-llm-demo.srt))
-
-</div>
+<video src="https://github.com/user-attachments/assets/ccbbf2f4-8ad2-4889-8058-122107c6938c" controls width="100%"></video>
 
 I recorded the debate search on my own machine with the full index, because it is not open on the public site yet. The paintings and film in the interface are AI-generated illustrations.
 
